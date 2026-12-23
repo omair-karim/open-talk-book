@@ -6,6 +6,7 @@
 <title>Open Talk Book</title>
 <meta name="description" content="A free picture communication book that talks and prints.">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<script>if (innerWidth < 700 && innerHeight > innerWidth && location.hash !== '#board') location.replace('cards.html');</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="style.css">
@@ -28,6 +29,7 @@
 <dialog id="menu">
   <h2>For grown-ups</h2>
   <button id="mEdit">Edit words and pictures</button>
+  <button id="mCards" onclick="location.href='cards.html'">Picture finder</button>
   <button id="mPrint">Print the book</button>
   <button id="mExport">Save a backup file</button>
   <button id="mImport">Open a book file</button>
@@ -52,6 +54,7 @@
   <input id="filePic" type="file" accept="image/*" hidden>
 </dialog>
 <p id="note" role="status"></p>
+<script src="common.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // Works offline after the first visit. Change VERSION whenever files change.
-const VERSION = 'otb-1';
-const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'icon.svg', 'manifest.webmanifest', 'books/starter.json'];
+const VERSION = 'otb-2';
+const SHELL = ['./', 'index.html', 'style.css', 'common.js', 'app.js', 'cards.html', 'cards.css', 'cards.js', 'more.json', 'icon.svg', 'manifest.webmanifest', 'books/starter.json'];
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(VERSION); await c.addAll(SHELL);
   const b = await (await c.match('books/starter.json')).json();

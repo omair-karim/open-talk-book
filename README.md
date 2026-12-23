@@ -1,13 +1,16 @@
 # Open Talk Book
 
-A free picture communication (AAC) book that works two ways from the same words and pictures:
+A free picture communication (AAC) book that works three ways from the same words and pictures:
 
 - **On a tablet:** tap pictures to speak them and build sentences. Works offline.
+- **On a phone:** the picture finder searches the book plus about 2,850 more symbols. Tap one to show it full screen and hear it.
 - **On paper:** print a tabbed flip book on ordinary letter paper.
 
 Core words (60) stay in view. Ten topic tabs hold up to 44 words each. Every word keeps its place, on screen and on paper.
 
 This is a parent-made tool, not a medical device. Choose vocabulary with a speech-language pathologist.
+
+Phones held upright open the picture finder (`cards.html`). Larger screens open the talk board (`index.html`). Both use the same book. To make search understand your family's words, edit the `ALSO` list in `cards.js`.
 
 ## Run it
 

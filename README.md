@@ -1,0 +1,63 @@
+# Open Talk Book
+
+A free picture communication (AAC) book that works two ways from the same words and pictures:
+
+- **On a tablet:** tap pictures to speak them and build sentences. Works offline.
+- **On paper:** print a tabbed flip book on ordinary letter paper.
+
+Core words (60) stay in view. Ten topic tabs hold up to 44 words each. Every word keeps its place, on screen and on paper.
+
+This is a parent-made tool, not a medical device. Choose vocabulary with a speech-language pathologist.
+
+## Run it
+
+There is nothing to install or build.
+
+```
+python3 -m http.server 8000
+```
+
+Open http://localhost:8000.
+
+## Put it online for free (GitHub Pages)
+
+1. Push this folder to a GitHub repository.
+2. In the repository, open **Settings > Pages**, choose **Deploy from a branch**, then `main` and `/ (root)`.
+3. Open the link on the tablet and use **Add to Home Screen**. After the first visit it works offline.
+
+## Make it yours
+
+Hold the ⚙ button for about a second (this keeps small hands out), then:
+
+- **Edit words and pictures:** change a word, pick a symbol, use a photo, set how a name is spoken, or hide a square until it is needed. Hidden squares keep their place.
+- **Print the book:** letter, landscape, 100% scale. The last page explains assembly.
+- **Save a backup file / Open a book file:** move a book between devices.
+
+## Privacy
+
+There is no server, account, tracking or upload. Words and photos stay in the browser on the device, so save a backup file. **Never commit a family's book file:** it contains names and photos. `.gitignore` blocks everything in `private/` and any book except the starter.
+
+Speech uses the device's own voices. Some browsers offer online voices that send text to their maker. Choose an on-device voice in settings if that matters to you.
+
+## Book file
+
+JSON: `core` is 12 × 5 and each tab is 11 × 4. `cells` run left to right, top to bottom, and `null` is an empty square.
+
+```json
+{"t": "OT", "say": "O T", "img": "symbols/mb-occupational_therapist_1a.svg", "c": "person", "hide": false}
+```
+
+`c` is `person`, `action`, `describe`, `thing`, `social` or `place`, and sets the colour.
+
+After changing any file, raise `VERSION` in `sw.js` so installed copies update.
+
+## Licences
+
+- Code: MIT, see `LICENSE`.
+- Symbols: CC BY-SA 4.0, see `symbols/ATTRIBUTION.md`.
+
+Please don't contribute Boardmaker/PCS, SymbolStix or other commercial symbols.
+
+## Similar projects
+
+[Cboard](https://github.com/cboard-org/cboard) is a larger open-source AAC app.

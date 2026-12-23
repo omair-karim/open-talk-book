@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Open Talk Book</title>
+<meta name="description" content="A free picture communication book that talks and prints.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <div id="strip" role="button" tabindex="0" aria-label="Speak the sentence"></div>
+    <button id="back" aria-label="Remove last word">⌫</button>
+    <button id="clear" aria-label="Clear sentence">✕</button>
+    <button id="gear" aria-label="Grown-ups: hold for settings"><span>⚙</span></button>
+  </header>
+  <nav id="tabs"></nav>
+  <main>
+    <div id="fringe" class="grid"></div>
+    <div id="core" class="grid"></div>
+  </main>
+</div>
+<div id="printout"></div>
+<dialog id="menu">
+  <h2>For grown-ups</h2>
+  <button id="mEdit">Edit words and pictures</button>
+  <button id="mPrint">Print the book</button>
+  <button id="mExport">Save a backup file</button>
+  <button id="mImport">Open a book file</button>
+  <label class="row">Speaking speed <input id="mRate" type="range" min="0.5" max="1.2" step="0.05"></label>
+  <label class="row">Voice <select id="mVoice"></select></label>
+  <button id="mReset" class="quiet">Go back to the starter book</button>
+  <button id="mClose" class="quiet">Close</button>
+  <input id="fileBook" type="file" accept=".json,application/json" hidden>
+</dialog>
+<dialog id="editor">
+  <h2>Edit square</h2>
+  <div class="ed"><img id="ePic" alt=""><div>
+    <label>Word shown <input id="eText"></label>
+    <label>Say it as (optional) <input id="eSay" placeholder="Spell it how it sounds"></label>
+    <label>Kind of word <select id="eCat"></select></label>
+    <label class="chk"><input id="eHide" type="checkbox"> Hide for now (keeps its place)</label>
+  </div></div>
+  <button id="ePhoto">Use a photo</button>
+  <input id="eSearch" type="search" placeholder="Search the symbols">
+  <div id="ePick"></div>
+  <div class="row"><button id="eSave">Save</button><button id="eEmpty" class="quiet">Empty square</button><button id="eCancel" class="quiet">Cancel</button></div>
+  <input id="filePic" type="file" accept="image/*" hidden>
+</dialog>
+<p id="note" role="status"></p>
+<script src="app.js"></script>
+</body>
+</html>

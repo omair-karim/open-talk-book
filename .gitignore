@@ -1,0 +1,7 @@
+private/
+books/*
+!books/starter.json
+*.jpg
+*.jpeg
+*.heic
+.DS_Store

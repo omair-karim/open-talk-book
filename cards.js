@@ -10,7 +10,6 @@ const ALSO = {
   hot: 'garam', cold: 'thanda', happy: 'khush', sad: 'udaas', hurt: 'dard pain ouch', 'it hurts': 'dard pain ouch', mosque: 'masjid', mom: 'mamma ammi mother', dad: 'baba abbu father', Mamma: 'mom ammi mother',
   Baba: 'dad babba abbu father', tablet: 'ipad', 'watch TV': 'television cartoon', pants: 'trousers', cookies: 'biscuit', chips: 'crisps', diaper: 'nappy', backpack: 'bag school bag', outside: 'bahar'
 };
-const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
 function collect() {
   const seen = new Set(); cards = [];
@@ -21,26 +20,8 @@ function collect() {
     seen.add(id);
   }));
 }
-function score(c, q) {
-  const s = q.length > 3 && q.endsWith('s') ? q.slice(0, -1) : q;
-  if (c.name === q || c.name === s) return 0;
-  if (c.name.startsWith(s)) return 1;
-  if ((' ' + c.name).includes(' ' + s)) return 2;
-  if ((' ' + c.key).includes(' ' + s)) return 3;
-  return s.length > 2 && c.name.includes(s) ? 4 : 9;
-}
-const search = (from, q) => from.map(c => [score(c, q), c]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].name.length - b[1].name.length).map(x => x[1]);
 
-/* ---------- pictures: extra symbols are unpacked only when seen ---------- */
-async function picture(c) {
-  if (c.img) return src(c.img);
-  if (!c.url) {
-    const bytes = Uint8Array.from(atob(c.z), x => x.charCodeAt(0));
-    const svg = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
-    c.url = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml'}));
-  }
-  return c.url;
-}
+/* ---------- drawing: pictures are unpacked only when seen ---------- */
 const seen = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return; seen.unobserve(e.target);
   picture(e.target.card).then(u => { e.target.querySelector('img').src = u; }).catch(() => {});
@@ -151,7 +132,7 @@ $('fSave').onclick = async () => {
   const kinds = {People: 'person', Places: 'place'};
   const c = {...(g.cells[i] || {c: kinds[g.name] || 'thing'}), t, img: formPic};
   if (s) c.say = s; else delete c.say;
-  if (formPic.startsWith('data:')) c.photo = true;
+  if (formPic.startsWith('data:') && !(editingCard && editingCard.img === formPic)) c.photo = true; // a kept picture keeps its own flag
   g.cells[i] = c; await save(); collect(); $('form').close();
   if (editingCard) {
     const now = cards.find(x => x.g === editingCard.g && x.i === editingCard.i); draw();
@@ -184,9 +165,7 @@ $('fileBook').onchange = async e => {
   try { recent = await store('readonly', s => s.get('recent')) || []; auto = await store('readonly', s => s.get('auto')) !== false; } catch {}
   draw(); document.documentElement.dataset.ready = '1';
   try {
-    if (!('DecompressionStream' in window)) throw 0;
-    const m = SINGLE ? SINGLE.more : await (await fetch('more.json')).json();
-    extra = m.map(([t, k, z], n) => ({t, z, n, name: norm(t), key: norm(t + ' ' + k)}));
+    extra = await loadExtra();
     if ($('q').value || group === 'extra' || group === 'recent') draw();
   } catch {}
   document.documentElement.dataset.more = extra.length;

@@ -32,7 +32,7 @@ Open http://localhost:8000.
 
 Hold the ⚙ button for about a second (this keeps small hands out), then:
 
-- **Edit words and pictures:** change a word, pick a symbol, use a photo, set how a name is spoken, or hide a square until it is needed. Hidden squares keep their place.
+- **Edit words and pictures:** change a word, search about 2,850 more symbols as well as the book's own, use a photo, set how a name is spoken, or hide a square until it is needed. Hidden squares keep their place. [See the symbol search](docs/symbol-search.png).
 - **Print the book:** letter, landscape, 100% scale. The last page explains assembly.
 - **Save a backup file / Open a book file:** move a book between devices.
 
@@ -52,7 +52,13 @@ JSON: `core` is 12 × 5 and each tab is 11 × 4. `cells` run left to right, top 
 
 `c` is `person`, `action`, `describe`, `thing`, `social` or `place`, and sets the colour.
 
+`img` is a file in `symbols/`, or a PNG, JPEG or WebP `data:` picture. Symbols picked from `more.json` are saved as PNG, so the book needs no other file. `photo` marks a family photo.
+
 After changing any file, raise `VERSION` in `sw.js` so installed copies update.
+
+## Test
+
+`node --test` runs the browser tests. They need [Playwright](https://playwright.dev) with Chromium and use only the starter book.
 
 ## Licences
 

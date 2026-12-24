@@ -1,5 +1,5 @@
 'use strict';
-let tab = 0, sentence = [], editing = false, target = null, draftPic = '';
+let tab = 0, sentence = [], editing = false, target = null, draftPic = '', draftPhoto = false, picN = 0, pickN = 0;
 
 /* ---------- drawing ---------- */
 const dark = hex => { const n = parseInt(hex.slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 > 150; };
@@ -103,30 +103,64 @@ function openEditor(g, i) {
   target = [g, i];
   const c = g.cells[i] || {t: '', img: '', c: 'thing'};
   $('eText').value = c.t; $('eSay').value = c.say || ''; $('eCat').value = c.c; $('eHide').checked = !!c.hide;
-  setPic(c.img); $('eSearch').value = ''; pick(''); $('editor').showModal();
+  setPic(c.img, !!c.photo); $('eSearch').value = ''; pick(''); $('editor').showModal();
 }
-function setPic(p) { draftPic = p; $('ePic').src = src(p) || 'data:,'; $('ePic').style.visibility = p ? '' : 'hidden'; }
-function pick(q) {
-  q = q.trim().toLowerCase();
-  $('ePick').replaceChildren(...library.filter(([p, t]) => !q || t.toLowerCase().includes(q) || p.toLowerCase().includes(q)).map(([p, t]) => {
-    const b = document.createElement('button'), i = new Image();
-    i.src = src(p); i.alt = ''; i.loading = 'lazy'; b.append(i, t);
-    b.onclick = () => { setPic(p); if (!$('eText').value) $('eText').value = t; };
-    return b;
-  }));
+function setPic(p, photo = false) {
+  picN++; draftPic = p; draftPhoto = photo; $('eSave').disabled = false;
+  $('ePic').src = src(p) || 'data:,'; $('ePic').style.visibility = p ? '' : 'hidden';
 }
-$('eSearch').oninput = e => pick(e.target.value);
+async function setPicFrom(job, photo) {      // a slow picture never replaces a later choice or lands in another square
+  const n = ++picN; $('eSave').disabled = true;
+  try { const p = await job; if (n === picN) setPic(p, photo); }
+  finally { if (n === picN) $('eSave').disabled = false; }
+}
+const seen = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; seen.unobserve(e.target);
+  picture(e.target.card).then(u => { e.target.querySelector('img').src = u; }).catch(() => {});
+}), {root: $('ePick'), rootMargin: '200px'});
+function choice(t, choose) {
+  const b = document.createElement('button'), i = new Image();
+  i.alt = ''; i.loading = 'lazy'; b.append(i, t);
+  b.onclick = () => { if (!$('eText').value) $('eText').value = t; choose(); };
+  return b;
+}
+const line = t => { const p = document.createElement('p'); p.textContent = t; return p; };
+async function pick(text) {
+  const n = ++pickN, q = text.trim().toLowerCase(), k = norm(text), box = $('ePick');
+  seen.disconnect(); box.scrollTop = 0;
+  const mine = library.filter(([p, t]) => !q || t.toLowerCase().includes(q) || p.toLowerCase().includes(q));
+  box.replaceChildren(...mine.map(([p, t]) => { const b = choice(t, () => setPic(p)); b.firstChild.src = src(p); return b; }));
+  if (k.length < 2) return;
+  const status = line('Loading more symbols…'); box.append(status);
+  let found;
+  try { found = search(await loadExtra(), k); }
+  catch { status.textContent = 'More symbols could not be loaded. Check the connection or update this browser, then search again.'; return; }
+  if (n !== pickN) return;
+  status.textContent = found.length ? 'More symbols' : mine.length ? '' : `No symbol for “${text.trim()}”. Try a shorter word, or use a photo.`;
+  const addSome = from => {
+    box.append(...found.slice(from, from + 90).map(c => {
+      const b = choice(c.t, () => setPicFrom(symbolPng(c), false).catch(() => { status.textContent = 'That symbol could not be opened. Try another.'; }));
+      b.card = c; seen.observe(b); return b;
+    }));
+    if (found.length > from + 90) {
+      const b = document.createElement('button'); b.className = 'rest'; b.textContent = `Show more (${found.length - from - 90} left)`;
+      b.onclick = () => { b.remove(); addSome(from + 90); }; box.append(b);
+    }
+  };
+  addSome(0);
+}
+let qT; $('eSearch').oninput = () => { clearTimeout(qT); qT = setTimeout(() => pick($('eSearch').value), 90); };
 $('ePhoto').onclick = () => $('filePic').click();
 $('filePic').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
-    setPic(await squarePhoto(f));
+    await setPicFrom(squarePhoto(f), true);
   } catch { note('That picture could not be opened. Try a JPG or PNG.'); }
 };
 $('eSave').onclick = async () => {
   const t = $('eText').value.trim(); if (!t) { $('eText').focus(); return; }
   const c = {t, img: draftPic, c: $('eCat').value}, s = $('eSay').value.trim();
-  if (s) c.say = s; if (draftPic.startsWith('data:')) c.photo = true; if ($('eHide').checked) c.hide = true;
+  if (s) c.say = s; if (draftPhoto) c.photo = true; if ($('eHide').checked) c.hide = true;
   target[0].cells[target[1]] = c; $('editor').close(); draw(); await save();
 };
 $('eEmpty').onclick = async () => { target[0].cells[target[1]] = null; $('editor').close(); draw(); await save(); };

@@ -80,6 +80,48 @@ function listVoices() {
 if ('speechSynthesis' in window) { voices(); speechSynthesis.onvoiceschanged = () => { if ($('menu').open) listVoices(); }; } // phones load voices late
 const said = c => c.say || c.t;
 
+/* ---------- search and the extra symbols in more.json ---------- */
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+function score(c, q) {
+  const s = q.length > 3 && q.endsWith('s') ? q.slice(0, -1) : q;
+  if (c.name === q || c.name === s) return 0;
+  if (c.name.startsWith(s)) return 1;
+  if ((' ' + c.name).includes(' ' + s)) return 2;
+  if ((' ' + c.key).includes(' ' + s)) return 3;
+  return s.length > 2 && c.name.includes(s) ? 4 : 9;
+}
+const search = (from, q) => from.map(c => [score(c, q), c]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].name.length - b[1].name.length).map(x => x[1]);
+
+let extraJob = null;
+function loadExtra() {                       // fetched once, on first use; a failed try can be repeated
+  return extraJob = extraJob || (async () => {
+    if (!('DecompressionStream' in window)) throw Error('browser too old');
+    let m;
+    if (SINGLE) m = SINGLE.more || [];
+    else { const r = await fetch('more.json'); if (!r.ok) throw Error('more.json: ' + r.status); m = await r.json(); }
+    return m.map(([t, k, z], n) => ({t, z, n, name: norm(t), key: norm(t + ' ' + k)}));
+  })().catch(e => { extraJob = null; throw e; });
+}
+function unpack(c) {
+  const bytes = Uint8Array.from(atob(c.z), x => x.charCodeAt(0));
+  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+}
+async function picture(c) {
+  if (c.img) return src(c.img);
+  if (!c.url) c.url = URL.createObjectURL(new Blob([await unpack(c)], {type: 'image/svg+xml'}));
+  return c.url;
+}
+// A book keeps an extra symbol as a PNG: it needs no other file, and opened books never have to be trusted with SVG.
+async function symbolPng(c, size = 512) {
+  const doc = new DOMParser().parseFromString(await unpack(c), 'image/svg+xml'), svg = doc.documentElement;
+  const [w, h] = svg.getAttribute('viewBox').trim().split(/[\s,]+/).slice(2).map(Number), k = size / Math.max(w, h);
+  const cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+  svg.setAttribute('width', cv.width); svg.setAttribute('height', cv.height);
+  const i = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(doc));
+  await i.decode(); cv.getContext('2d').drawImage(i, 0, 0, cv.width, cv.height);
+  return cv.toDataURL('image/png');
+}
+
 /* ---------- photos ---------- */
 async function squarePhoto(f, size = 640) {
   const im = await createImageBitmap(f, {imageOrientation: 'from-image'});

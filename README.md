@@ -34,7 +34,7 @@ On an iPhone or iPad, the Home Screen app keeps its own storage, separate from S
 
 Hold the ⚙ button for about a second (this keeps small hands out), then:
 
-- **Edit words and pictures:** change a word, pick a symbol, use a photo, set how a name is spoken, or hide a square until it is needed. Hidden squares keep their place.
+- **Edit words and pictures:** change a word, search about 2,850 more symbols as well as the book's own, use a photo, set how a name is spoken, or hide a square until it is needed. Hidden squares keep their place. [See the symbol search](docs/symbol-search.png).
 - **Print the book:** letter, landscape, 100% scale. The last page explains assembly.
 - **Save a backup file / Open a book file:** move a book between devices.
 
@@ -54,9 +54,13 @@ JSON: `core` is 12 × 5 and each tab is 11 × 4. `cells` run left to right, top 
 
 `c` is `person`, `action`, `describe`, `thing`, `social` or `place`, and sets the colour.
 
+`img` is a file in `symbols/`, or a PNG, JPEG or WebP `data:` picture. Symbols picked from `more.json` are saved as PNG, so the book needs no other file. `photo` marks a family photo.
+
+After changing any file, raise `VERSION` in `sw.js` so installed copies update.
+
 ## Tests
 
-Browser tests run on GitHub for every branch, in WebKit with an iPhone profile and Chromium with an Android profile. To run them yourself:
+GitHub runs the tests for every branch. `tests/phone.spec.js` runs in WebKit with an iPhone profile and Chromium with an Android profile. `tests/symbol-search.test.js` covers the tablet's symbol search. To run them yourself:
 
 ```
 cd tests
@@ -66,8 +70,6 @@ npm test
 ```
 
 They emulate a phone's screen and touch, with a stand-in for the voice. Before sharing a release, also try it on a real phone and listen to a name. Tests use only `books/starter.json`.
-
-After changing any file, raise `VERSION` in `sw.js` so installed copies update.
 
 ## Licences
 

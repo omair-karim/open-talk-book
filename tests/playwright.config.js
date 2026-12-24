@@ -2,6 +2,7 @@
 const { defineConfig, devices } = require('playwright/test');
 module.exports = defineConfig({
   testDir: '.',
+  testMatch: 'phone.spec.js',
   timeout: 60000,
   workers: 2,
   forbidOnly: !!process.env.CI,

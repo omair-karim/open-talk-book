@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { project: iphone-webkit, os: macos-latest, browser: webkit }
+          - { project: iphone-webkit, os: ubuntu-latest, browser: webkit }
           - { project: android-chromium, os: ubuntu-latest, browser: chromium }
     defaults:
       run:
@@ -26,3 +26,5 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npx playwright test --project=${{ matrix.project }} --trace off
+      - if: matrix.browser == 'chromium'
+        run: node --test

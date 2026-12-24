@@ -159,6 +159,17 @@ test('finder: a new word fills an empty square and moves no other', async ({ pag
   expect(diff).toEqual([[null, 'newword']]);
 });
 
+test('board: a symbol from the full search is saved, shown after reload and moves no other word', async ({ page, site }) => {
+  await board(page, site); await openMenu(page); await page.tap('#mEdit');
+  const at = starter().tabs[0].cells.indexOf(null); await page.tap(`#fringe .cell >> nth=${at}`);
+  await page.fill('#eSearch', 'guitar'); await page.locator('#ePick button', { hasText: /^guitar$/ }).first().tap();
+  await expect(page.locator('#ePic')).toHaveAttribute('src', /^data:image\/png/); await page.tap('#eSave');
+  await expect.poll(async () => (await kept(page))?.tabs[0].cells[at]?.t).toBe('guitar');
+  await page.reload(); await ready(page);
+  await expect.poll(() => page.locator(`#fringe .cell >> nth=${at}`).locator('img').evaluate(i => i.naturalWidth)).toBeGreaterThan(100);
+  const was = words(starter()); was[1][at] = 'guitar'; expect(words(await kept(page))).toEqual(was);
+});
+
 test('photos taken sideways are turned upright', async ({ page, site }) => {
   await finder(page, site);
   const jpg = Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 80; c.height = 40; const x = c.getContext('2d'); x.fillStyle = '#f00'; x.fillRect(0, 0, 40, 40); x.fillStyle = '#00f'; x.fillRect(40, 0, 40, 40); return c.toDataURL('image/jpeg', 1).split(',')[1]; }), 'base64');

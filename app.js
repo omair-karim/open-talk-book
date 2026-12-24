@@ -71,9 +71,7 @@ gear.oncontextmenu = e => e.preventDefault();
 gear.onclick = () => { if (!$('menu').open) note('Hold the button to open settings.'); };
 function openMenu() {
   note(''); $('mRate').value = book.rate;
-  const vs = 'speechSynthesis' in window ? speechSynthesis.getVoices() : [];
-  $('mVoice').replaceChildren(new Option('Device default', ''), ...vs.map(v => new Option(`${v.name} (${v.lang})`, v.name)));
-  $('mVoice').value = book.voice || '';
+  listVoices();
   $('menu').showModal();
 }
 $('mClose').onclick = () => $('menu').close();
@@ -85,12 +83,12 @@ $('mExport').onclick = backup;
 $('mImport').onclick = () => $('fileBook').click();
 $('fileBook').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  try { book = clean(JSON.parse(await f.text())); tab = 0; sentence = []; await save(); $('menu').close(); draw(); note('Opened ' + book.name + '.'); }
+  try { book = clean(JSON.parse(await f.text())); tab = 0; sentence = []; $('menu').close(); draw(); buildLibrary(); if (await save(true)) note('Opened ' + book.name + '.'); }
   catch { $('menu').close(); note('That file is not a talk book. Choose a .json file saved from this app.'); }
 };
 $('mReset').onclick = async () => {
   if (!confirm('Replace this book with the starter book? Save a backup file first if you want to keep it.')) return;
-  book = clean(await starter()); tab = 0; sentence = []; await save(); $('menu').close(); draw();
+  book = clean(await starter()); tab = 0; sentence = []; $('menu').close(); draw(); await save(true);
 };
 
 /* ---------- square editor ---------- */

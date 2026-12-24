@@ -26,7 +26,9 @@ Open http://localhost:8000.
 
 1. Push this folder to a GitHub repository.
 2. In the repository, open **Settings > Pages**, choose **Deploy from a branch**, then `main` and `/ (root)`.
-3. Open the link on the tablet and use **Add to Home Screen**. After the first visit it works offline.
+3. Open the link on the phone or tablet and use **Add to Home Screen**. After the first visit it works offline.
+
+On an iPhone or iPad, the Home Screen app keeps its own storage, separate from Safari. Add it to the Home Screen first, open it there once while online, and then open your book file inside it.
 
 ## Make it yours
 
@@ -51,6 +53,19 @@ JSON: `core` is 12 × 5 and each tab is 11 × 4. `cells` run left to right, top 
 ```
 
 `c` is `person`, `action`, `describe`, `thing`, `social` or `place`, and sets the colour.
+
+## Tests
+
+Browser tests run on GitHub for every branch, in WebKit with an iPhone profile and Chromium with an Android profile. To run them yourself:
+
+```
+cd tests
+npm ci
+npx playwright install webkit chromium
+npm test
+```
+
+They emulate a phone's screen and touch, with a stand-in for the voice. Before sharing a release, also try it on a real phone and listen to a name. Tests use only `books/starter.json`.
 
 After changing any file, raise `VERSION` in `sw.js` so installed copies update.
 

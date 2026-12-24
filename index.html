@@ -6,9 +6,12 @@
 <title>Open Talk Book</title>
 <meta name="description" content="A free picture communication book that talks and prints.">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Talk Book">
+<meta name="theme-color" content="#0b57d0">
 <script>if (innerWidth < 700 && innerHeight > innerWidth && location.hash !== '#board') location.replace('cards.html');</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -37,7 +40,7 @@
   <label class="row">Voice <select id="mVoice"></select></label>
   <button id="mReset" class="quiet">Go back to the starter book</button>
   <button id="mClose" class="quiet">Close</button>
-  <input id="fileBook" type="file" accept=".json,application/json" hidden>
+  <input id="fileBook" type="file" accept=".json,application/json,text/plain,application/octet-stream" hidden>
 </dialog>
 <dialog id="editor">
   <h2>Edit square</h2>

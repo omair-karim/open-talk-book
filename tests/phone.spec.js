@@ -12,9 +12,9 @@ const unusedSymbol = () => { const s = read('books/starter.json'); return fs.rea
 // Stands in for the phone's voice and records what the app asks it to do.
 function fakeSpeech() {
   const V = (name, lang, localService = true) => ({ name, lang, voiceURI: name, localService, default: true });
-  window.calls = []; window.voices = [V('Eddy', 'de-DE'), V('Eddy', 'en-GB'), V('Online', 'en-US', false)];
+  window.calls = []; window.fakeVoices = [V('Eddy', 'de-DE'), V('Eddy', 'en-GB'), V('Online', 'en-US', false)];
   const s = {
-    speaking: false, pending: false, paused: false, getVoices: () => window.voices,
+    speaking: false, pending: false, paused: false, getVoices: () => window.fakeVoices,
     cancel() { calls.push(['cancel']); s.speaking = false; }, resume() { calls.push(['resume']); s.paused = false; },
     speak(u) { calls.push(['speak', u.text, u.voice ? u.voice.name + ' ' + u.voice.lang : '', !!(window.event && window.event.isTrusted)]); },
   };
@@ -181,9 +181,9 @@ test('speech: starts inside the tap, wakes a stuck voice, and only cancels when 
 });
 
 test('speech: keeps the chosen voice when two share a name, and lists voices that load late', async ({ page, site }) => {
-  await finder(page, site); await page.evaluate(() => { window.later = voices; window.voices = []; });
+  await finder(page, site); await page.evaluate(() => { window.later = fakeVoices; window.fakeVoices = []; });
   await openMenu(page); await expect(page.locator('#mVoice option')).toHaveCount(1);
-  await page.evaluate(() => { window.voices = later; speechSynthesis.onvoiceschanged(); });
+  await page.evaluate(() => { window.fakeVoices = later; speechSynthesis.onvoiceschanged(); });
   await expect(page.locator('#mVoice option')).toHaveText(['Device default', 'Eddy (de-DE)', 'Eddy (en-GB)', 'Online (en-US, needs internet)']);
   await page.selectOption('#mVoice', { label: 'Eddy (en-GB)' });
   expect((await page.evaluate(() => calls)).at(-1).slice(1, 3)).toEqual(['Hello', 'Eddy en-GB']);
@@ -208,7 +208,7 @@ test('a book that cannot be read is never replaced by the starter book', async (
   });
   await page.reload(); await ready(page); await expect(page.locator('#note')).toContainText('could not be read');
   await openMenu(page); await page.tap('#mEdit'); await page.tap('#core .cell >> nth=1'); await page.fill('#eText', 'oops'); await page.tap('#eSave');
-  await expect(page.locator('#note')).toContainText('not saved');
+  await expect(page.locator('#note')).toContainText('Not saved');
   await page.waitForTimeout(300); await page.evaluate(() => { window.failRead = false; });
   expect(words(await kept(page))).toEqual(words(b));
 });

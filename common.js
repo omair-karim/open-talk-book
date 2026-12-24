@@ -15,13 +15,22 @@ async function store(mode, fn) {
   const d = await db();
   return new Promise((ok, no) => {
     const t = d.transaction('kv', mode), q = fn(t.objectStore('kv'));
-    t.oncomplete = () => ok(q.result); t.onerror = () => no(t.error);
+    t.oncomplete = () => { d.close(); ok(q.result); }; t.onerror = t.onabort = () => { d.close(); no(t.error); };
   });
 }
 const KEY = SINGLE ? 'book:' + SINGLE.book.name : 'book';
-async function save() {
-  try { await store('readwrite', s => s.put(book, KEY)); }
-  catch { note('This browser would not save the change. Save a backup file to keep it.'); }
+let unread = false;                          // true when a saved book exists but could not be read: never write over it
+async function save(replace = false) {       // replace: the whole book was swapped on purpose (opened file, starter book)
+  if (unread && !replace) { note('Not saved: your saved book could not be read. Close the app fully and open it again.'); return false; }
+  keepPictures();
+  try { await store('readwrite', s => s.put(book, KEY)); unread = false; return true; }
+  catch { note('This browser would not save the change. Save a backup file to keep it.'); return false; }
+}
+// ask the offline cache to hold every picture this book uses, seen or not
+function keepPictures() {
+  if (SINGLE || !('serviceWorker' in navigator)) return;
+  const pics = [...new Set([book.core, ...book.tabs].flatMap(g => g.cells).map(c => c && c.img).filter(p => p && p.startsWith('symbols/')))];
+  navigator.serviceWorker.ready.then(r => r.active.postMessage({pics})).catch(() => {});
 }
 async function starter() {
   return SINGLE ? structuredClone(SINGLE.book) : (await fetch('books/starter.json')).json();
@@ -48,15 +57,27 @@ function clean(b) {
 }
 
 /* ---------- speech ---------- */
-function speak(text) {
+let saying;                                  // held here so the phone does not drop it before it finishes
+function speak(text) {                       // must run inside the tap: iPhones ignore speech started later
   if (!('speechSynthesis' in window) || !text) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = book.lang; u.rate = book.rate;
-  const v = speechSynthesis.getVoices().find(v => v.name === book.voice);
+  const s = speechSynthesis;
+  if (s.speaking || s.pending) s.cancel();   // cancelling an idle voice can swallow the next word
+  if (s.paused) s.resume();                  // can be left paused after the app was in the background
+  const u = saying = new SpeechSynthesisUtterance(text), v = chosenVoice();
+  u.lang = v ? v.lang.replace('_', '-') : book.lang; u.rate = book.rate;
   if (v) u.voice = v;
-  speechSynthesis.speak(u);
+  s.speak(u);
 }
+// phones list several voices with one name, so a voice is remembered as name|language (older books hold the name only)
+const voiceKey = v => v.name + '|' + v.lang;
+const voices = () => 'speechSynthesis' in window ? speechSynthesis.getVoices() : [];
+const chosenVoice = () => book.voice ? voices().find(v => voiceKey(v) === book.voice) || voices().find(v => v.name === book.voice) : undefined;
+function listVoices() {
+  const m = new Map(voices().map(v => [voiceKey(v), v])), v = chosenVoice();
+  $('mVoice').replaceChildren(new Option('Device default', ''), ...[...m].map(([k, v]) => new Option(`${v.name} (${v.lang}${v.localService === false ? ', needs internet' : ''})`, k)));
+  $('mVoice').value = v ? voiceKey(v) : '';
+}
+if ('speechSynthesis' in window) { voices(); speechSynthesis.onvoiceschanged = () => { if ($('menu').open) listVoices(); }; } // phones load voices late
 const said = c => c.say || c.t;
 
 /* ---------- photos ---------- */
@@ -67,16 +88,32 @@ async function squarePhoto(f, size = 640) {
   cv.getContext('2d').drawImage(im, (im.width - s) / 2, im.height > im.width ? (im.height - s) * .2 : 0, s, s, 0, 0, size, size);
   return cv.toDataURL('image/jpeg', .86);
 }
-function backup() {
+async function backup() {
+  const name = (book.name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase() || 'talk-book') + '.json';
+  const f = new File([JSON.stringify(book)], name, {type: 'application/json'});
+  // iPhone and iPad: the share sheet offers Save to Files. Android Chrome does not share .json, so it downloads.
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({files: [f]})) {
+    try { await navigator.share({files: [f]}); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(book)], {type: 'application/json'}));
-  a.download = book.name.replace(/[^\w]+/g, '-').toLowerCase() + '.json'; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  a.href = URL.createObjectURL(f); a.download = name; a.hidden = true; document.body.append(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 120000); // phones may ask before downloading
 }
-let noteT; function note(m) { $('note').textContent = m; clearTimeout(noteT); if (m) noteT = setTimeout(() => $('note').textContent = '', 5000); }
+let noteT; function note(m) {
+  (document.querySelector('dialog[open]') || document.body).append($('note')); // an open dialog covers everything outside it
+  $('note').textContent = m; clearTimeout(noteT); if (m) noteT = setTimeout(() => $('note').textContent = '', 5000);
+}
 async function loadBook() {
-  let kept; try { kept = await store('readonly', s => s.get(KEY)); } catch {}
-  try { book = clean(kept); } catch { book = clean(await starter()); }
+  let kept;
+  for (let n = 1; ; n++) {                   // phones sometimes refuse the first read after the app wakes
+    try { kept = await store('readonly', s => s.get(KEY)); break; }
+    catch { if (n === 4) { unread = true; break; } await new Promise(r => setTimeout(r, 200 * n)); }
+  }
+  try { book = clean(kept); } catch { unread = unread || kept !== undefined; book = clean(await starter()); }
+  if (unread) note('Your saved book could not be read, so this is the starter book. Close the app fully and open it again.');
   if (!SINGLE && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  keepPictures();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 }
+// "Back" can show a page the phone kept in memory with an older copy of the book; saving from it would undo newer edits
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });

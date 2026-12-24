@@ -144,7 +144,7 @@ $('filePic').onchange = async e => {
 $('fSave').onclick = async () => {
   const t = $('fText').value.trim(), s = $('fSay').value.trim();
   if (!t) { $('fText').focus(); return; }
-  if (!formPic) { $('fPhoto').focus(); note('Choose a photo first.'); return; }
+  if (!formPic && !(editingCard && !editingCard.img)) { $('fPhoto').focus(); note('Choose a photo first.'); return; }
   let g, i;
   if (editingCard) { g = editingCard.g ? book.tabs[editingCard.g - 1] : book.core; i = editingCard.i; }
   else { g = book.tabs[+$('fTab').value]; i = g ? g.cells.indexOf(null) : -1; if (i < 0) { note('That tab is full. Choose another.'); return; } }
@@ -152,19 +152,17 @@ $('fSave').onclick = async () => {
   const c = {...(g.cells[i] || {c: kinds[g.name] || 'thing'}), t, img: formPic};
   if (s) c.say = s; else delete c.say;
   if (formPic.startsWith('data:')) c.photo = true;
-  g.cells[i] = c; await save(); collect(); $('form').close();
+  g.cells[i] = c; $('form').close(); const ok = await save(); collect();
   if (editingCard) {
     const now = cards.find(x => x.g === editingCard.g && x.i === editingCard.i); draw();
     let k = list.findIndex(x => x.g === now.g && x.i === now.i); if (k < 0) { list = [now]; k = 0; } open(k);
-  } else { $('q').value = ''; group = String(book.tabs.indexOf(g) + 1); draw(); note(`Added ${t}.`); }
+  } else { $('q').value = ''; group = String(book.tabs.indexOf(g) + 1); draw(); if (ok) note(`Added ${t}.`); }
 };
 $('fCancel').onclick = () => $('form').close();
 
 /* ---------- settings ---------- */
 $('more').onclick = () => {
-  const vs = 'speechSynthesis' in window ? speechSynthesis.getVoices() : [];
-  $('mVoice').replaceChildren(new Option('Device default', ''), ...vs.map(v => new Option(`${v.name} (${v.lang})`, v.name)));
-  $('mVoice').value = book.voice || ''; $('mAuto').checked = auto; $('menu').showModal();
+  listVoices(); $('mAuto').checked = auto; $('menu').showModal();
 };
 $('mBoard').hidden = !!SINGLE; $('mBoard').onclick = () => { location.href = 'index.html#board'; };
 $('mClose').onclick = () => $('menu').close();
@@ -174,7 +172,7 @@ $('mExport').onclick = backup;
 $('mImport').onclick = () => $('fileBook').click();
 $('fileBook').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return; $('menu').close();
-  try { book = clean(JSON.parse(await f.text())); await save(); group = 'all'; $('q').value = ''; collect(); draw(); note('Opened ' + book.name + '.'); }
+  try { book = clean(JSON.parse(await f.text())); group = 'all'; $('q').value = ''; collect(); draw(); if (await save(true)) note('Opened ' + book.name + '.'); }
   catch { note('That file is not a talk book. Choose a .json file saved from this app.'); }
 };
 

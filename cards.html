@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Picture Finder</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Talk Book">
 <meta name="theme-color" content="#0b57d0">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="cards.css">
 </head>
 <body>
@@ -37,7 +39,7 @@
   <label>Voice <select id="mVoice"></select></label>
   <p class="credit">Symbols: Mulberry Symbols © Steve Lee and OpenMoji, CC BY-SA 4.0.</p>
   <button class="quiet" id="mClose">Close</button>
-  <input id="fileBook" type="file" accept=".json,application/json" hidden>
+  <input id="fileBook" type="file" accept=".json,application/json,text/plain,application/octet-stream" hidden>
 </dialog>
 <dialog id="form">
   <h2 id="fTitle">Add a picture</h2>

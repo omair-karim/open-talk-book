@@ -1,6 +1,6 @@
 'use strict';
 /* Picture finder: search, browse all, show one picture full screen. */
-let cards = [], extra = [], list = [], at = -1, group = 'all', recent = [], auto = true, editingCard = null, formPic = '';
+let cards = [], extra = [], list = [], at = -1, group = 'all', recent = [], auto = true, wide = true, mode = '', sentence = [], stale = false, editingCard = null, formPic = '';
 
 /* Other words people may type. Roman Urdu is included; add your own family's words here. */
 const ALSO = {
@@ -12,14 +12,37 @@ const ALSO = {
 };
 
 function collect() {
-  const seen = new Set(); cards = [];
+  cards = [];
   [{name: 'Core words', ...book.core}, ...book.tabs].forEach((g, gi) => g.cells.forEach((c, i) => {
     if (!c) return;
-    const id = c.t.toLowerCase() + '|' + c.img;
-    cards.push({t: c.t, say: c.say, img: c.img, c: c.c, g: gi, i, dup: seen.has(id), key: norm(c.t + ' ' + (c.say || '') + ' ' + (ALSO[c.t] || '')), name: norm(c.t)});
-    seen.add(id);
+    cards.push({t: c.t, say: c.say, img: c.img, c: c.c, g: gi, i, off: !!c.hide, key: norm(c.t + ' ' + (c.say || '') + ' ' + (ALSO[c.t] || '')), name: norm(c.t)});
   }));
+  markDups();
 }
+const same = c => c.t.toLowerCase() + '|' + c.img;
+function markDups() {                        // a word kept in two places is listed once
+  const met = new Set();
+  cards.forEach(c => { const id = same(c) + '|' + c.off; c.dup = met.has(id); met.add(id); });
+}
+
+/* ---------- turning pictures off and on ---------- */
+// The book's own pictures use the talk board's `hide`, so squares keep their place. Extra symbols are listed in book.off.
+const offId = c => c.t + '|' + c.z.slice(-12);
+function markExtra() { const off = new Set(book.off); extra.forEach(c => { c.off = off.size > 0 && off.has(offId(c)); }); }
+function turn(c) {
+  const off = !c.off;
+  if (c.z) {
+    c.off = off; book.off = (book.off || []).filter(x => x !== offId(c)); if (off) book.off.push(offId(c));
+  } else {
+    cards.filter(x => same(x) === same(c)).forEach(x => {
+      const cell = (x.g ? book.tabs[x.g - 1] : book.core).cells[x.i];
+      x.off = off; if (off) cell.hide = true; else delete cell.hide;
+    });
+    markDups();
+  }
+  return save();
+}
+const isOff = c => c.off && !c.dup;
 
 /* ---------- drawing: pictures are unpacked only when seen ---------- */
 const seen = new IntersectionObserver(es => es.forEach(e => {
@@ -30,7 +53,15 @@ const seen = new IntersectionObserver(es => es.forEach(e => {
 function tile(c, k) {
   const b = document.createElement('button'), i = new Image(), w = document.createElement('b');
   b.className = 'tile ' + (c.c || ''); b.card = c; i.alt = ''; w.textContent = c.t; b.append(i, w);
-  b.onclick = () => open(k); seen.observe(b); return b;
+  b.classList.toggle('off', !!c.off);
+  if (mode === 'pick') b.setAttribute('aria-pressed', !c.off);
+  b.onclick = () => {
+    if (mode === 'pick') {
+      turn(c); $('list').querySelectorAll('.tile').forEach(x => { x.classList.toggle('off', !!x.card.off); x.setAttribute('aria-pressed', !x.card.off); }); drawChips();
+    } else if (mode === 'make') addWord(c);
+    else open(k);
+  };
+  seen.observe(b); return b;
 }
 function section(title, items) {
   if (!items.length) return;
@@ -39,26 +70,38 @@ function section(title, items) {
   items.forEach(c => { g.append(tile(c, list.length)); list.push(c); });
   $('list').append(g);
 }
-function draw() {
-  const q = norm($('q').value);
-  seen.disconnect(); $('list').replaceChildren(); list = [];
-  const groups = [['all', 'All'], ['recent', 'Recent'], ['0', 'Core words'], ...book.tabs.map((t, i) => [String(i + 1), t.name]), ['extra', 'More symbols']];
+function drawChips() {
+  const q = norm($('q').value), off = cards.filter(isOff).length + extra.filter(isOff).length;
+  if (group === 'off' && !off && mode !== 'pick' || group === 'extra' && !wide) group = 'all';
+  const groups = [['all', 'All'], ['recent', 'Recent'], ['0', 'Core words'], ...book.tabs.map((t, i) => [String(i + 1), t.name]), ...(wide ? [['extra', 'More symbols']] : []), ...(off || group === 'off' ? [['off', `Turned off (${off})`]] : [])];
   $('chips').replaceChildren(...groups.map(([k, n]) => {
     const b = document.createElement('button'); b.textContent = n; b.setAttribute('aria-pressed', !q && group === k);
     b.onclick = () => { group = k; $('q').value = ''; scrollTo(0, 0); draw(); }; return b;
   }));
   const on = $('chips').querySelector('[aria-pressed=true]');
   if (on) $('chips').scrollLeft = on.offsetLeft - innerWidth / 2 + on.offsetWidth / 2;
+}
+function draw(showOff = false) {
+  const q = norm($('q').value), shown = c => mode === 'pick' || !c.off, more = wide ? extra : [];
+  stale = false; seen.disconnect(); $('list').replaceChildren(); list = []; drawChips();
   if (q) {
-    const mine = search(cards.filter(c => !c.dup), q), others = q.length > 1 ? search(extra, q).filter(o => !mine.some(m => m.name === o.name)).slice(0, 90) : [];
+    const found = search(cards.filter(c => !c.dup), q), mine = found.filter(shown);
+    const all = q.length > 1 ? search(more, q).filter(o => !found.some(m => m.name === o.name)) : [];
+    const others = all.filter(shown).slice(0, 90), off = [...found, ...all].filter(c => !shown(c));
     section(mine.length && others.length ? 'In the book' : '', mine); section(others.length ? 'More symbols' : '', others);
-    if (!list.length) empty(`No picture for “${$('q').value.trim()}”. Try a shorter word, or add a photo of it.`);
+    if (off.length && showOff) section('Turned off', off);
+    else if (off.length) {
+      const b = document.createElement('button'); b.className = 'rest'; b.textContent = `Show ${off.length} turned off`;
+      b.onclick = () => draw(true); $('list').append(b);
+    }
+    if (!list.length && !off.length) empty(`No picture for “${$('q').value.trim()}”. Try a shorter word, or add a photo of it.`);
   } else if (group === 'recent') {
-    section('', recent.map(id => cards.find(c => idOf(c) === id) || extra.find(c => idOf(c) === id)).filter(Boolean));
+    section('', recent.map(id => cards.find(c => idOf(c) === id) || extra.find(c => idOf(c) === id)).filter(c => c && shown(c)));
     if (!list.length) empty('Pictures you open will show here.');
-  } else if (group === 'extra') section('', extra);
-  else if (group === 'all') section('', cards.filter(c => !c.dup));
-  else section('', cards.filter(c => c.g === +group));
+  } else if (group === 'extra') section('', extra.filter(shown));
+  else if (group === 'off') section('', [...cards, ...extra].filter(isOff));
+  else if (group === 'all') section('', cards.filter(c => !c.dup && shown(c)));
+  else section('', cards.filter(c => c.g === +group && shown(c)));
 }
 function empty(t) { const p = document.createElement('p'); p.className = 'none'; p.textContent = t; $('list').append(p); }
 const idOf = c => c.img ? c.g + ':' + c.t : 'x:' + c.n;
@@ -70,7 +113,7 @@ async function open(k, fresh = true) {
   const c = list[at], img = $('pic').querySelector('img');
   if (document.activeElement) document.activeElement.blur();
   $('word').textContent = c.t; $('word').className = c.t.length > 11 || /\S{9}/.test(c.t) ? 'long' : '';
-  $('edit').hidden = !c.img && !!c.z;
+  $('edit').hidden = !c.img && !!c.z; offLabel(c);
   if ($('big').hidden) { $('big').hidden = false; document.body.style.overflow = 'hidden'; if (fresh) history.pushState({big: 1}, ''); }
   if (auto) speak(said(c));
   img.removeAttribute('src');
@@ -83,8 +126,13 @@ function hide() {
   if ($('big').hidden) return;
   $('big').hidden = true; document.body.style.overflow = '';
   if (awake) { awake.release().catch(() => {}); awake = null; }
-  if (group === 'recent' && !$('q').value) draw();
+  if (stale || group === 'recent' && !$('q').value) { const y = scrollY; draw(); scrollTo(0, y); }
 }
+const offLabel = c => { $('off').textContent = c.off ? 'Turn on' : 'Turn off'; };
+$('off').onclick = async () => {               // stays open, so a wrong tap can be undone with the same button
+  const c = list[at], ok = turn(c); stale = true; offLabel(c);
+  if (await ok) note(c.off ? `${c.t} is off. Find it under “Turned off”.` : `${c.t} is on.`);
+};
 addEventListener('popstate', hide);              // the phone's back button closes the picture
 $('shut').onclick = () => history.back();
 $('pic').onclick = $('say').onclick = () => speak(said(list[at]));
@@ -102,7 +150,33 @@ addEventListener('keydown', e => {
 
 /* ---------- search box ---------- */
 let qT; $('q').oninput = () => { clearTimeout(qT); qT = setTimeout(() => { scrollTo(0, 0); draw(); }, 90); };
-$('q').onkeydown = e => { if (e.key === 'Enter') { clearTimeout(qT); draw(); $('q').blur(); if (list.length && $('q').value.trim()) open(0); } };
+$('q').onkeydown = e => { if (e.key === 'Enter') { clearTimeout(qT); draw(); if (mode === 'pick') { $('q').blur(); return; }
+  if (!list.length || !$('q').value.trim()) return;
+  if (mode === 'make') addWord(list[0]); else { $('q').blur(); open(0); } // the keyboard stays up for the next word
+} };
+
+/* ---------- short sentences: tap or search each word ---------- */
+function setMode(m) {
+  mode = m; $('making').hidden = m !== 'make'; $('picking').hidden = m !== 'pick'; $('foot').hidden = !!m;
+  if (m === 'pick') $('q').value = '';
+  drawStrip(); draw();
+}
+function addWord(c) {
+  sentence.push(c); speak(said(c)); drawStrip();
+  if ($('q').value) { $('q').value = ''; scrollTo(0, 0); draw(); }
+}
+function drawStrip() {
+  $('strip').replaceChildren(...Array.from({length: Math.max(3, sentence.length)}, (_, n) => {
+    const s = document.createElement('span'), c = sentence[n]; if (!c) return s;
+    const i = new Image(); i.alt = ''; picture(c).then(u => { if (u) i.src = u; }).catch(() => {});
+    s.className = 'word ' + (c.c || ''); s.append(i, c.t); return s;
+  }));
+  $('strip').scrollLeft = sentence.length > 3 ? 1e6 : 0;
+}
+$('make').onclick = () => { sentence = []; setMode('make'); };
+$('strip').onclick = () => speak(sentence.map(said).join(' '));
+$('undo').onclick = () => { sentence.pop(); drawStrip(); };
+$('made').onclick = $('picked').onclick = () => setMode('');
 
 /* ---------- add or edit ---------- */
 function setForm(p) { formPic = p; $('fPic').hidden = !p; if (p) $('fPic').src = src(p); }
@@ -143,28 +217,30 @@ $('fCancel').onclick = () => $('form').close();
 
 /* ---------- settings ---------- */
 $('more').onclick = () => {
-  listVoices(); $('mAuto').checked = auto; $('menu').showModal();
+  listVoices(); $('mAuto').checked = auto; $('mWide').checked = wide; $('menu').showModal();
 };
 $('mBoard').hidden = !!SINGLE; $('mBoard').onclick = () => { location.href = 'index.html#board'; };
 $('mClose').onclick = () => $('menu').close();
 $('mVoice').onchange = e => { book.voice = e.target.value; save(); speak('Hello'); };
 $('mAuto').onchange = e => { auto = e.target.checked; store('readwrite', s => s.put(auto, 'auto')).catch(() => {}); };
+$('mWide').onchange = e => { wide = e.target.checked; draw(); store('readwrite', s => s.put(wide, 'wide')).catch(() => {}); };
+$('mPick').onclick = () => { $('menu').close(); setMode('pick'); };
 $('mExport').onclick = backup;
 $('mImport').onclick = () => $('fileBook').click();
 $('fileBook').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return; $('menu').close();
-  try { book = clean(JSON.parse(await f.text())); group = 'all'; $('q').value = ''; collect(); draw(); if (await save(true)) note('Opened ' + book.name + '.'); }
+  try { book = clean(JSON.parse(await f.text())); group = 'all'; $('q').value = ''; collect(); markExtra(); sentence = []; setMode(''); if (await save(true)) note('Opened ' + book.name + '.'); }
   catch { note('That file is not a talk book. Choose a .json file saved from this app.'); }
 };
 
 /* ---------- start ---------- */
 (async () => {
   await loadBook(); collect();
-  try { recent = await store('readonly', s => s.get('recent')) || []; auto = await store('readonly', s => s.get('auto')) !== false; } catch {}
+  try { recent = await store('readonly', s => s.get('recent')) || []; auto = await store('readonly', s => s.get('auto')) !== false; wide = await store('readonly', s => s.get('wide')) !== false; } catch {}
   draw(); document.documentElement.dataset.ready = '1';
   try {
-    extra = await loadExtra();
-    if ($('q').value || group === 'extra' || group === 'recent') draw();
+    extra = await loadExtra(); markExtra();
+    if ($('q').value || group === 'extra' || group === 'recent') draw(); else drawChips();
   } catch {}
   document.documentElement.dataset.more = extra.length;
 })();

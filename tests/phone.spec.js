@@ -237,3 +237,64 @@ test('an update brings fresh files, keeps offline pictures and leaves other site
   expect(await page.evaluate(async v => (await (await (await caches.open(v)).match('common.js')).text()).includes('old release'), now), 'old file saved again').toBe(false);
   expect(await page.evaluate(async ([v, p]) => !!(await (await caches.open(v)).match(p)), [now, pic])).toBe(true);
 });
+
+const tileNames = page => page.locator('.tile b').allTextContents();
+const chip = (page, name) => page.locator('#chips button', { hasText: name });
+const squares = b => [b.core, ...b.tabs].flatMap(g => g.cells);
+
+test('finder: a picture turned off leaves search, keeps its square on the board and can be turned back on', async ({ page, site }) => {
+  await finder(page, site); await search(page, 'milk'); await page.tap('.tile >> nth=0'); await page.tap('#off');
+  await expect(page.locator('#note')).toContainText('milk is off'); await expect(page.locator('#off')).toHaveText('Turn on');
+  await page.tap('#shut'); await expect(page.locator('#big')).toBeHidden(); expect(await tileNames(page)).not.toContain('milk');
+  await page.reload(); await ready(page); await page.waitForSelector('html[data-more]'); expect(await tileNames(page)).not.toContain('milk');
+  await page.fill('#q', 'milk'); await expect(page.locator('.rest')).toHaveText(/^Show \d+ turned off$/); expect(await tileNames(page)).not.toContain('milk');
+  const now = await kept(page); expect(words(now)).toEqual(words(starter()));
+  expect(squares(now).filter(c => c && c.hide).map(c => c.t)).toEqual(['milk']);
+  await page.tap('.rest'); await page.locator('.tile', { hasText: /^milk$/ }).tap(); await page.tap('#off');
+  await expect(page.locator('#note')).toHaveText('milk is on.'); await page.tap('#shut');
+  await expect(page.locator('.tile b').first()).toHaveText('milk'); expect(squares(await kept(page)).some(c => c && c.hide)).toBe(false);
+  await expect(chip(page, 'Turned off')).toHaveCount(0);
+});
+
+test('finder: several pictures, also extra symbols, are turned off in one go and stay off after a backup is opened', async ({ page, site }) => {
+  await finder(page, site); await page.waitForSelector('html[data-more]'); await openMenu(page); await page.tap('#mPick');
+  const [a, b] = await tileNames(page); await page.tap('.tile >> nth=0'); await page.tap('.tile >> nth=1');
+  await expect(page.locator('.tile.off')).toHaveCount(2);
+  await page.fill('#q', 'guitar'); await page.locator('.tile', { hasText: /^guitar$/ }).first().tap(); await expect(chip(page, 'Turned off (3)')).toHaveCount(1);
+  await page.tap('#picked'); await expect.poll(() => tileNames(page)).not.toContain('guitar');
+  await page.fill('#q', ''); await expect.poll(async () => (await tileNames(page)).length).toBeGreaterThan(300);
+  const left = await tileNames(page); expect(left).not.toContain(a); expect(left).not.toContain(b);
+  const saved = await kept(page); expect(words(saved)).toEqual(words(starter())); expect(saved.off).toHaveLength(1);
+  await openBook(page, asFile(starter())); await expect(page.locator('#note')).toContainText('Opened'); await expect(chip(page, 'Turned off')).toHaveCount(0);
+  await openBook(page, asFile(saved)); await expect(chip(page, 'Turned off (3)')).toHaveCount(1);
+  await board(page, site); await expect(page.locator('.cell.masked')).toHaveCount(squares(saved).filter(c => c && c.hide).length);
+});
+
+test('finder: a word kept in two squares is turned off and on in both', async ({ page, site }) => {
+  const b = starter(), i = b.tabs[0].cells.indexOf(null), milk = squares(b).find(c => c && c.t === 'milk'); b.tabs[0].cells[i] = { ...milk };
+  await finder(page, site); await openBook(page, asFile(b)); await expect(page.locator('#note')).toContainText('Opened');
+  const hidden = async () => squares(await kept(page)).filter(c => c && c.hide).length;
+  await search(page, 'milk'); await page.tap('.tile >> nth=0'); await page.tap('#off'); await expect.poll(hidden).toBe(2);
+  await page.tap('#off'); await expect.poll(hidden).toBe(0); await page.tap('#shut');
+  expect((await tileNames(page)).filter(t => t === 'milk')).toHaveLength(1);
+});
+
+test('finder: extra symbols can be left out of search', async ({ page, site }) => {
+  await finder(page, site); await page.waitForSelector('html[data-more]'); await openMenu(page); await page.uncheck('#mWide'); await page.tap('#mClose');
+  await expect(chip(page, 'More symbols')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => store('readonly', s => s.get('wide')))).toBe(false);
+  await page.reload(); await ready(page); await page.waitForSelector('html[data-more]');
+  await page.fill('#q', 'guitar'); await expect(page.locator('.none')).toContainText('No picture for'); await search(page, 'milk');
+});
+
+test('finder: a three-word sentence is made by typing or tapping, spoken as a whole and cleared', async ({ page, site }) => {
+  await finder(page, site); await page.tap('#make'); await expect(page.locator('#strip span')).toHaveCount(3);
+  for (const w of ['I', 'want']) { await page.fill('#q', w); await page.press('#q', 'Enter'); await expect(page.locator('#q')).toHaveValue(''); await expect(page.locator('#q')).toBeFocused(); }
+  await search(page, 'milk'); await page.tap('.tile >> nth=0');
+  await expect(page.locator('#strip .word')).toHaveText(['I / me', 'want', 'milk']); await expect(page.locator('#big')).toBeHidden();
+  await expect.poll(() => page.locator('#strip img').evaluateAll(l => l.every(i => i.naturalWidth > 0))).toBe(true);
+  for (const s of ['#strip', '#undo', '#made']) expect(await page.locator(s).evaluate(e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })).toBe(true);
+  await page.tap('#strip'); expect(await heard(page)).toEqual(['I', 'want', 'milk', 'I want milk']);
+  await page.tap('#undo'); await expect(page.locator('#strip .word')).toHaveCount(2);
+  await page.tap('#made'); await page.tap('#make'); await expect(page.locator('#strip .word')).toHaveCount(0);
+});

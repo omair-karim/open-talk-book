@@ -18,13 +18,19 @@
     <input id="q" type="search" placeholder="Search pictures" aria-label="Search pictures" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
     <button id="more" aria-label="Settings">⋯</button>
   </div>
+  <div id="making" hidden>
+    <button id="strip" aria-label="Say the sentence"></button>
+    <button id="undo" aria-label="Remove last word">⌫</button>
+    <button id="made" aria-label="Close the sentence">✕</button>
+  </div>
+  <div id="picking" hidden><p>Tap a picture to turn it off or on. On the talk board its square goes blank and keeps its place.</p><button id="picked">Done</button></div>
   <nav id="chips"></nav>
 </header>
 <main id="list"></main>
-<button id="add">+ Add photo</button>
+<div id="foot"><button id="make">Make a sentence</button><button id="add">+ Add photo</button></div>
 
 <section id="big" hidden aria-live="polite">
-  <div class="top"><button id="shut">✕ Close</button><button id="edit">Edit</button></div>
+  <div class="top"><button id="shut">✕ Close</button><button id="off">Turn off</button><button id="edit">Edit</button></div>
   <button id="pic" aria-label="Say this word"><img alt=""></button>
   <h1 id="word"></h1>
   <div class="bar"><button id="prev" aria-label="Previous picture">‹</button><button id="say">Say it</button><button id="next" aria-label="Next picture">›</button></div>
@@ -33,9 +39,11 @@
 <dialog id="menu">
   <h2>Settings</h2>
   <button id="mBoard">Open the talk board</button>
+  <button id="mPick">Turn pictures off or on</button>
   <button id="mImport">Open a book file</button>
   <button id="mExport">Save a backup file</button>
   <label class="chk"><input id="mAuto" type="checkbox"> Say the word when a picture opens</label>
+  <label class="chk"><input id="mWide" type="checkbox"> Search “More symbols” too</label>
   <label>Voice <select id="mVoice"></select></label>
   <p class="credit">Symbols: Mulberry Symbols © Steve Lee and OpenMoji, CC BY-SA 4.0.</p>
   <button class="quiet" id="mClose">Close</button>

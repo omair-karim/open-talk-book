@@ -51,9 +51,11 @@ function clean(b) {
       return o;
     })};
   };
+  // off: extra symbols (more.json) turned off in the picture finder; the book's own pictures use `hide`
+  const off = Array.isArray(b.off) ? {off: [...new Set(b.off.filter(x => typeof x === 'string' && x.length < 120))].slice(0, 5000)} : {};
   return {format: 'open-talk-book', version: 1, name: String(b.name || 'Talk book').slice(0, 80),
     lang: String(b.lang || 'en-CA'), rate: +b.rate || 0.85, voice: String(b.voice || ''), core: grid(b.core),
-    tabs: b.tabs.slice(0, 20).map(t => ({name: String(t.name).slice(0, 24), color: /^#[0-9a-f]{3,8}$/i.test(t.color) ? t.color : '#495057', ...grid(t)}))};
+    tabs: b.tabs.slice(0, 20).map(t => ({name: String(t.name).slice(0, 24), color: /^#[0-9a-f]{3,8}$/i.test(t.color) ? t.color : '#495057', ...grid(t)})), ...off};
 }
 
 /* ---------- speech ---------- */
@@ -85,6 +87,7 @@ const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '
 function score(c, q) {
   const s = q.length > 3 && q.endsWith('s') ? q.slice(0, -1) : q;
   if (c.name === q || c.name === s) return 0;
+  if ((' ' + c.name + ' ').includes(' ' + s + ' ')) return .5; // a whole word, so "I" finds "I / me" before "in"
   if (c.name.startsWith(s)) return 1;
   if ((' ' + c.name).includes(' ' + s)) return 2;
   if ((' ' + c.key).includes(' ' + s)) return 3;
@@ -98,7 +101,10 @@ function loadExtra() {                       // fetched once, on first use; a fa
     if (!('DecompressionStream' in window)) throw Error('browser too old');
     let m;
     if (SINGLE) m = SINGLE.more || [];
-    else { const r = await fetch('more.json'); if (!r.ok) throw Error('more.json: ' + r.status); m = await r.json(); }
+    else for (let n = 1; !m; n++) {          // on a first visit this can collide with the offline cache saving the same file
+      try { const r = await fetch('more.json', n > 1 ? {cache: 'no-store'} : {}); if (!r.ok) throw Error('more.json: ' + r.status); m = await r.json(); }
+      catch (e) { if (n === 3) throw e; await new Promise(r => setTimeout(r, 300 * n)); }
+    }
     return m.map(([t, k, z], n) => ({t, z, n, name: norm(t), key: norm(t + ' ' + k)}));
   })().catch(e => { extraJob = null; throw e; });
 }

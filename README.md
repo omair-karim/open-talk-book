@@ -3,7 +3,7 @@
 A free picture communication (AAC) book that works three ways from the same words and pictures:
 
 - **On a tablet:** tap pictures to speak them and build sentences. Works offline.
-- **On a phone:** the picture finder searches the book plus about 2,850 more symbols. Tap one to show it full screen and hear it.
+- **On a phone:** the picture finder searches the book plus about 2,850 more symbols. Tap one to show it full screen and hear it. **Make a sentence** lines up words you search or tap, then says them together.
 - **On paper:** print a tabbed flip book on ordinary letter paper.
 
 Core words (60) stay in view. Ten topic tabs hold up to 44 words each. Every word keeps its place, on screen and on paper.
@@ -38,6 +38,8 @@ Hold the ⚙ button for about a second (this keeps small hands out), then:
 - **Print the book:** letter, landscape, 100% scale. The last page explains assembly.
 - **Save a backup file / Open a book file:** move a book between devices.
 
+On a phone, turn off pictures you rarely use so search stays short: open one and tap **Turn off**, or use **⋯ > Turn pictures off or on** to do many at once. They wait under **Turned off**. On the talk board and in print, a turned-off square goes blank and keeps its place. To search only your own book, untick **Search “More symbols” too**.
+
 ## Privacy
 
 There is no server, account, tracking or upload. Words and photos stay in the browser on the device, so save a backup file. **Never commit a family's book file:** it contains names and photos. `.gitignore` blocks everything in `private/` and any book except the starter.
@@ -55,6 +57,8 @@ JSON: `core` is 12 × 5 and each tab is 11 × 4. `cells` run left to right, top 
 `c` is `person`, `action`, `describe`, `thing`, `social` or `place`, and sets the colour.
 
 `img` is a file in `symbols/`, or a PNG, JPEG or WebP `data:` picture. Symbols picked from `more.json` are saved as PNG, so the book needs no other file. `photo` marks a family photo.
+
+`hide` turns a picture off. `off`, beside `core`, lists the symbols from `more.json` that are turned off.
 
 After changing any file, raise `VERSION` in `sw.js` so installed copies update.
 

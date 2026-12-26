@@ -77,8 +77,9 @@ They emulate a phone's screen and touch, with a stand-in for the voice. Before s
 
 ## Licences
 
-- Code: MIT, see `LICENSE`.
-- Symbols: CC BY-SA 4.0, see `symbols/ATTRIBUTION.md`.
+- Code: MIT, see `LICENSE`. This does not cover the pictures.
+- Pictures in `symbols/` and `more.json`: CC BY-SA 4.0, see `symbols/ATTRIBUTION.md`.
+- Brand names in symbol labels, such as Lego, belong to their owners, who have no link to this project.
 
 Please don't contribute Boardmaker/PCS, SymbolStix or other commercial symbols.
 

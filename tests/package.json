@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "description": "Phone browser tests for Open Talk Book. The app itself needs none of this.",
+  "scripts": { "test": "playwright test && node --test" },
+  "devDependencies": { "playwright": "1.63.0" }
+}

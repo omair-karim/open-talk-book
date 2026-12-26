@@ -3,7 +3,7 @@
 A free picture communication (AAC) book that works three ways from the same words and pictures:
 
 - **On a tablet:** tap pictures to speak them and build sentences. Works offline.
-- **On a phone:** the picture finder searches the book plus about 2,850 more symbols. Tap one to show it full screen and hear it.
+- **On a phone:** the picture finder searches the book plus about 2,850 more symbols. Tap one to show it full screen and hear it. **Make a sentence** lines up words you search or tap, then says them together.
 - **On paper:** print a tabbed flip book on ordinary letter paper.
 
 Core words (60) stay in view. Ten topic tabs hold up to 44 words each. Every word keeps its place, on screen and on paper.
@@ -26,7 +26,9 @@ Open http://localhost:8000.
 
 1. Push this folder to a GitHub repository.
 2. In the repository, open **Settings > Pages**, choose **Deploy from a branch**, then `main` and `/ (root)`.
-3. Open the link on the tablet and use **Add to Home Screen**. After the first visit it works offline.
+3. Open the link on the phone or tablet and use **Add to Home Screen**. After the first visit it works offline.
+
+On an iPhone or iPad, the Home Screen app keeps its own storage, separate from Safari. Add it to the Home Screen first, open it there once while online, and then open your book file inside it.
 
 ## Make it yours
 
@@ -35,6 +37,8 @@ Hold the ⚙ button for about a second (this keeps small hands out), then:
 - **Edit words and pictures:** change a word, search about 2,850 more symbols as well as the book's own, use a photo, set how a name is spoken, or hide a square until it is needed. Hidden squares keep their place. [See the symbol search](docs/symbol-search.png).
 - **Print the book:** letter, landscape, 100% scale. The last page explains assembly.
 - **Save a backup file / Open a book file:** move a book between devices.
+
+On a phone, turn off pictures you rarely use so search stays short: open one and tap **Turn off**, or use **⋯ > Turn pictures off or on** to do many at once. They wait under **Turned off**. On the talk board and in print, a turned-off square goes blank and keeps its place. To search only your own book, untick **Search “More symbols” too**.
 
 ## Privacy
 
@@ -54,11 +58,22 @@ JSON: `core` is 12 × 5 and each tab is 11 × 4. `cells` run left to right, top 
 
 `img` is a file in `symbols/`, or a PNG, JPEG or WebP `data:` picture. Symbols picked from `more.json` are saved as PNG, so the book needs no other file. `photo` marks a family photo.
 
+`hide` turns a picture off. `off`, beside `core`, lists the symbols from `more.json` that are turned off.
+
 After changing any file, raise `VERSION` in `sw.js` so installed copies update.
 
-## Test
+## Tests
 
-`node --test` runs the browser tests. They need [Playwright](https://playwright.dev) with Chromium and use only the starter book.
+GitHub runs the tests for every branch. `tests/phone.spec.js` runs in WebKit with an iPhone profile and Chromium with an Android profile. `tests/symbol-search.test.js` covers the tablet's symbol search. To run them yourself:
+
+```
+cd tests
+npm ci
+npx playwright install webkit chromium
+npm test
+```
+
+They emulate a phone's screen and touch, with a stand-in for the voice. Before sharing a release, also try it on a real phone and listen to a name. Tests use only `books/starter.json`.
 
 ## Licences
 

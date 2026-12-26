@@ -267,6 +267,7 @@ test('finder: several pictures, also extra symbols, are turned off in one go and
   const saved = await kept(page); expect(words(saved)).toEqual(words(starter())); expect(saved.off).toHaveLength(1);
   await openBook(page, asFile(starter())); await expect(page.locator('#note')).toContainText('Opened'); await expect(chip(page, 'Turned off')).toHaveCount(0);
   await openBook(page, asFile(saved)); await expect(chip(page, 'Turned off (3)')).toHaveCount(1);
+  await expect.poll(async () => (await kept(page)).off?.length).toBe(1); // saved, not only shown, before leaving the page
   await board(page, site); await expect(page.locator('.cell.masked')).toHaveCount(squares(saved).filter(c => c && c.hide).length);
 });
 

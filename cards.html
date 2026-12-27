@@ -16,6 +16,7 @@
 <header>
   <div class="find">
     <input id="q" type="search" placeholder="Search pictures" aria-label="Search pictures" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+    <button id="lang" hidden></button>
     <button id="more" aria-label="Settings">⋯</button>
   </div>
   <div id="making" hidden>
@@ -44,7 +45,8 @@
   <button id="mExport">Save a backup file</button>
   <label class="chk"><input id="mAuto" type="checkbox"> Say the word when a picture opens</label>
   <label class="chk"><input id="mWide" type="checkbox"> Search “More symbols” too</label>
-  <label>Voice <select id="mVoice"></select></label>
+  <label>English voice <select id="mVoice"></select></label>
+  <section id="mLangs"></section>
   <p class="credit">Symbols: Mulberry Symbols © Steve Lee and OpenMoji, CC BY-SA 4.0.</p>
   <button class="quiet" id="mClose">Close</button>
   <input id="fileBook" type="file" accept=".json,application/json,text/plain,application/octet-stream" hidden>
@@ -55,12 +57,14 @@
   <button id="fPhoto">Take or choose a photo</button>
   <label>Word <input id="fText"></label>
   <label>Say it as (optional) <input id="fSay" placeholder="Spell it how it sounds"></label>
+  <details id="fTr"><summary>In other languages</summary><div></div></details>
   <label id="fWhere">Keep it under <select id="fTab"></select></label>
   <button id="fSave">Save</button>
   <button class="quiet" id="fCancel">Cancel</button>
   <input id="filePic" type="file" accept="image/*" hidden>
 </dialog>
 <p id="note" role="status"></p>
+<script src="words.js"></script>
 <script src="common.js"></script>
 <script src="cards.js"></script>
 </body>

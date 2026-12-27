@@ -5,13 +5,15 @@ let tab = 0, sentence = [], editing = false, target = null, draftPic = '', draft
 const dark = hex => { const n = parseInt(hex.slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 > 150; };
 function cellEl(c, tag = 'button') {
   const e = document.createElement(tag);
-  e.className = 'cell ' + (c ? c.c + (c.photo ? ' photo' : '') + (c.hide ? ' masked' : '') + (/\S{11}/.test(c.t) ? ' long' : '') : 'empty');
+  const w = c && word(c);
+  e.className = 'cell ' + (c ? c.c + (c.photo ? ' photo' : '') + (c.hide ? ' masked' : '') + (/\S{11}/.test(main(w)) ? ' long' : '') : 'empty');
   if (c) {
-    const b = document.createElement('b'); b.textContent = c.t; e.append(b);
+    e.append(...wordEls(w));
     if (c.img) { const i = new Image(); i.src = src(c.img); i.alt = ''; e.append(i); }
   }
   return e;
 }
+const tabLabel = t => wordEls(tabWord(t.name))[0];
 function drawGrid(el, g, live = true) {
   el.style.setProperty('--cols', g.cols); el.style.setProperty('--rows', g.rows);
   el.replaceChildren(...g.cells.map((c, i) => {
@@ -29,7 +31,7 @@ function draw() {
   const t = book.tabs[tab];
   $('tabs').replaceChildren(...book.tabs.map((x, i) => {
     const b = document.createElement('button');
-    b.textContent = x.name; b.style.setProperty('--c', x.color); b.className = dark(x.color) ? 'dark' : '';
+    b.append(tabLabel(x)); b.style.setProperty('--c', x.color); b.className = dark(x.color) ? 'dark' : '';
     b.setAttribute('aria-current', i === tab);
     b.onclick = () => { tab = i; draw(); };
     return b;
@@ -38,24 +40,25 @@ function draw() {
   drawGrid($('fringe'), t); drawGrid($('core'), book.core); drawStrip();
 }
 function drawStrip() {
-  if (editing) { $('strip').textContent = 'Editing: tap a square to change it. Tap here when finished.'; return; }
+  if (editing) { $('strip').dir = 'ltr'; $('strip').textContent = 'Editing: tap a square to change it. Tap here when finished.'; return; }
+  $('strip').dir = lang === 'ur' ? 'rtl' : 'ltr';
   $('strip').replaceChildren(...sentence.map(c => {
     const f = document.createElement('figure');
     if (c.img) { const i = new Image(); i.src = src(c.img); i.alt = ''; f.append(i); }
-    f.append(c.t); return f;
+    f.append(...wordEls(word(c))); return f;
   }));
-  $('strip').scrollLeft = 1e6;
+  $('strip').scrollLeft = lang === 'ur' ? -1e6 : 1e6;
 }
 function tap(g, i, el) {
   const c = g.cells[i];
   if (editing) return openEditor(g, i);
   if (!c || c.hide) return;
-  sentence.push(c); drawStrip(); speak(said(c));
+  sentence.push(c); drawStrip(); speak(word(c));
   el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 350);
 }
 
 /* ---------- sentence bar ---------- */
-$('strip').onclick = () => { if (editing) { editing = false; draw(); } else speak(sentence.map(said).join(' ')); };
+$('strip').onclick = () => { if (editing) { editing = false; draw(); } else speak(...sentence.map(c => word(c))); };
 $('strip').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('strip').click(); } };
 $('back').onclick = () => { sentence.pop(); drawStrip(); };
 $('clear').onclick = () => { sentence = []; drawStrip(); };
@@ -69,31 +72,32 @@ gear.onpointerdown = startHold; gear.onpointerup = gear.onpointerleave = gear.on
 gear.onkeydown = e => { if (e.key === 'Enter') startHold(); }; gear.onkeyup = endHold;
 gear.oncontextmenu = e => e.preventDefault();
 gear.onclick = () => { if (!$('menu').open) note('Hold the button to open settings.'); };
+const relang = () => { if (book.tabs.length) draw(); };
 function openMenu() {
   note(''); $('mRate').value = book.rate;
   listVoices();
   $('menu').showModal();
 }
 $('mClose').onclick = () => $('menu').close();
-$('mRate').onchange = e => { book.rate = +e.target.value; save(); speak('Hello'); };
-$('mVoice').onchange = e => { book.voice = e.target.value; save(); speak('Hello'); };
+$('mRate').onchange = e => { book.rate = +e.target.value; save(); hello(lang); };
+$('mVoice').onchange = e => { book.voice = e.target.value; save(); hello('en'); };
 $('mEdit').onclick = () => { $('menu').close(); editing = true; draw(); };
 $('mPrint').onclick = async () => { $('menu').close(); await buildPrint(); print(); };
 $('mExport').onclick = backup;
 $('mImport').onclick = () => $('fileBook').click();
 $('fileBook').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  try { book = clean(JSON.parse(await f.text())); tab = 0; sentence = []; $('menu').close(); draw(); buildLibrary(); if (await save(true)) note('Opened ' + book.name + '.'); }
+  try { book = clean(JSON.parse(await f.text())); tab = 0; sentence = []; $('menu').close(); syncLang(true); buildLibrary(); if (await save(true)) note('Opened ' + book.name + '.'); }
   catch { $('menu').close(); note('That file is not a talk book. Choose a .json file saved from this app.'); }
 };
 $('mReset').onclick = async () => {
   if (!confirm('Replace this book with the starter book? Save a backup file first if you want to keep it.')) return;
-  book = clean(await starter()); tab = 0; sentence = []; $('menu').close(); draw(); await save(true);
+  book = clean(await starter()); tab = 0; sentence = []; $('menu').close(); syncLang(true); await save(true);
 };
 
 /* ---------- square editor ---------- */
 Object.entries(KINDS).forEach(([k, v]) => $('eCat').append(new Option(v, k)));
-let library = [];
+let library = [], readTr;
 function buildLibrary() {
   const m = new Map();
   const add = b => [b.core, ...b.tabs].forEach(g => g.cells.forEach(c => c && c.img.startsWith('symbols/') && !m.has(c.img) && m.set(c.img, c.t)));
@@ -103,7 +107,7 @@ function openEditor(g, i) {
   target = [g, i];
   const c = g.cells[i] || {t: '', img: '', c: 'thing'};
   $('eText').value = c.t; $('eSay').value = c.say || ''; $('eCat').value = c.c; $('eHide').checked = !!c.hide;
-  setPic(c.img, !!c.photo); $('eSearch').value = ''; pick(''); $('editor').showModal();
+  readTr = langFields($('eTr'), c); setPic(c.img, !!c.photo); $('eSearch').value = ''; pick(''); $('editor').showModal();
 }
 function setPic(p, photo = false) {
   picN++; draftPic = p; draftPhoto = photo; $('eSave').disabled = false;
@@ -128,7 +132,7 @@ const line = t => { const p = document.createElement('p'); p.textContent = t; re
 async function pick(text) {
   const n = ++pickN, q = text.trim().toLowerCase(), k = norm(text), box = $('ePick');
   seen.disconnect(); box.scrollTop = 0;
-  const mine = library.filter(([p, t]) => !q || t.toLowerCase().includes(q) || p.toLowerCase().includes(q));
+  const mine = library.filter(([p, t]) => !q || t.toLowerCase().includes(q) || p.toLowerCase().includes(q) || k && Object.values(otherNames({t})).flat().some(x => x.startsWith(k)));
   box.replaceChildren(...mine.map(([p, t]) => { const b = choice(t, () => setPic(p)); b.firstChild.src = src(p); return b; }));
   if (k.length < 2) return;
   const status = line('Loading more symbols…'); box.append(status);
@@ -161,6 +165,7 @@ $('eSave').onclick = async () => {
   const t = $('eText').value.trim(); if (!t) { $('eText').focus(); return; }
   const c = {t, img: draftPic, c: $('eCat').value}, s = $('eSay').value.trim();
   if (s) c.say = s; if (draftPhoto) c.photo = true; if ($('eHide').checked) c.hide = true;
+  const tr = readTr(); if (tr) c.tr = tr;
   target[0].cells[target[1]] = c; $('editor').close(); draw(); await save();
 };
 $('eEmpty').onclick = async () => { target[0].cells[target[1]] = null; $('editor').close(); draw(); await save(); };
@@ -175,7 +180,7 @@ async function buildPrint() {
   book.tabs.forEach((t, i) => {
     const k = dark(t.color) ? ' dark' : '';
     const s = sheet(`<div class="band${k}"></div><div class="slot"></div><div class="flap${k}" style="top:${.32 + i * (5.75 - .56) / Math.max(1, n - 1)}in"></div><div class="cut" style="top:6.3in"></div>`, t.color);
-    s.querySelector('.band').textContent = t.name; s.querySelector('.flap').textContent = t.name;
+    s.querySelector('.band').append(tabLabel(t)); s.querySelector('.flap').append(tabLabel(t));
     put(s, t, 5.25);
   });
   const c = sheet('<div class="slot"></div><div class="cut" style="top:6.75in"></div>'); put(c, book.core, 6.2);
@@ -189,6 +194,7 @@ async function buildPrint() {
     <h2>Colour key</h2><div class="key">${Object.entries(KINDS).map(([k, v]) => `<span class="${k}">${v}</span>`).join('')}</div></div></div>
     <footer>Made with Open Talk Book. Symbols: Mulberry Symbols © Steve Lee and OpenMoji, both CC BY-SA 4.0, plus original drawings from this project (CC BY-SA 4.0). Photos belong to the family.</footer>`);
   g.classList.add('guide'); g.querySelector('h1').textContent = book.name;
+  await document.fonts.ready;
   await Promise.all([...out.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
 }
 

@@ -30,6 +30,20 @@ Open http://localhost:8000.
 
 On an iPhone or iPad, the Home Screen app keeps its own storage, separate from Safari. Add it to the Home Screen first, open it there once while online, and then open your book file inside it.
 
+## Languages
+
+Words can be shown and spoken in English, Urdu and French. On the phone, tap the language button beside the search box to change. In settings you can:
+
+- switch any language off (one always stays on),
+- set times of day, such as English from 7:00 AM and Urdu from 5:00 PM. A language you pick by hand lasts until the next set time,
+- show Urdu in Nastaliq, Roman Urdu, or both. On the talk board, one of them alone leaves more room for the pictures.
+
+Search finds a word in any language that is on, including Roman Urdu. Pictures never move when the language changes, and the board prints in the language it is showing. Buttons and menus stay in English.
+
+`words.js` holds the words: everything in the starter book except song titles, and about 350 everyday extra symbols. Anything else stays in English. To correct one square, edit it and open **In other languages**. To correct it for everyone, change its line in `words.js`. The lists were drafted by an AI and need checking by fluent speakers.
+
+Sentences are said word by word in the order you tap them, not rearranged into French or Urdu grammar. A device without an Urdu voice uses a Hindi voice, given the same words in Devanagari. A device with neither says the English word.
+
 ## Make it yours
 
 Hold the ⚙ button for about a second (this keeps small hands out), then:
@@ -58,6 +72,8 @@ JSON: `core` is 12 × 5 and each tab is 11 × 4. `cells` run left to right, top 
 
 `img` is a file in `symbols/`, or a PNG, JPEG or WebP `data:` picture. Symbols picked from `more.json` are saved as PNG, so the book needs no other file. `photo` marks a family photo.
 
+`tr` holds your own words for a square: `{"ur": {"t": "پانی", "ro": "pani"}, "fr": {"t": "eau"}}`. `langs`, beside `core`, holds the language settings.
+
 `hide` turns a picture off. `off`, beside `core`, lists the symbols from `more.json` that are turned off.
 
 After changing any file, raise `VERSION` in `sw.js` so installed copies update.
@@ -79,6 +95,7 @@ They emulate a phone's screen and touch, with a stand-in for the voice. Before s
 
 - Code: MIT, see `LICENSE`.
 - Symbols: CC BY-SA 4.0, see `symbols/ATTRIBUTION.md`.
+- Urdu font: Noto Nastaliq Urdu, SIL Open Font License 1.1, see `fonts/OFL.txt`.
 
 Please don't contribute Boardmaker/PCS, SymbolStix or other commercial symbols.
 

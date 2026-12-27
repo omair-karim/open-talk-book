@@ -1,3 +1,4 @@
+@font-face{font-family:Nastaliq;src:local("Noto Nastaliq Urdu"),url(fonts/nastaliq-urdu.woff2) format("woff2");font-weight:400 700;font-display:swap}
 :root{--person:#ffe680;--action:#bfe8b0;--describe:#b9dcff;--thing:#ffd3a6;--social:#ffc4dc;--place:#d9c8f5;--ink:#16181d;--tab:#7a4fc9}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#e9ebef;color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
@@ -25,6 +26,11 @@ main{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6p
 .cell{border:1.5px solid var(--ink);border-radius:5px;background:var(--bg,#fff);padding:2px;display:flex;flex-direction:column;align-items:center;min-width:0;min-height:0;overflow:hidden}
 .cell b{font-size:clamp(11px,1.15vw,17px);line-height:1.05;font-weight:700;text-align:center;max-width:100%;overflow-wrap:anywhere}
 .cell.long b{font-size:clamp(9px,.95vw,14px)}
+[lang=ur]{font-family:Nastaliq,"Noto Nastaliq Urdu",serif}
+.cell b[lang=ur]{font-size:clamp(11px,1.05vw,16px);line-height:2;overflow-wrap:normal}
+.cell small{font-size:clamp(10px,.95vw,14px);line-height:1;font-weight:700;text-align:center;max-width:100%;overflow-wrap:anywhere}
+[data-lang=ur] #strip{height:88px}[data-lang=ur] #strip figure{width:72px}
+#strip b{display:block;font-weight:400}#strip b[lang=ur]{line-height:2}#strip small{display:block;font-size:11px}
 .cell img{flex:1;min-height:0;width:100%;object-fit:contain;pointer-events:none}
 .cell.photo img{border-radius:4px}
 .cell.empty{background:#fff;opacity:.45;border-style:dotted}
@@ -50,6 +56,11 @@ dialog input:not([type=checkbox]):not([type=range]),dialog select{display:block;
 #ePick .rest{height:40px}
 dialog button:disabled{opacity:.5}
 #ePick img{width:100%;height:40px;object-fit:contain}
+#mLangs h3{margin:14px 0 6px;font-size:17px}
+.slot{display:flex;gap:6px;align-items:center;margin:0 0 8px}.slot input{flex:1.25 1 0!important}.slot input,.slot select{padding:9px 6px!important;flex:1 1 0;min-width:0;width:auto!important;margin:0!important}.slot button{width:44px;flex:none;margin:0;padding:11px 0}
+.lnow{margin:4px 0 12px;font-weight:700;font-size:14px}
+details{margin:0 0 12px}summary{padding:8px 0;font-weight:700;font-size:15px}
+input[lang=ur]{font-family:Nastaliq,serif;line-height:2.1}
 #note{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;margin:0;z-index:9;max-width:90vw}
 #note:empty{display:none}
 #printout{display:none}
@@ -64,6 +75,7 @@ dialog button:disabled{opacity:.5}
   .sheet .cell{border:.012in solid #111;border-radius:.05in;padding:.03in}
   .sheet .cell b{font-size:9.6pt}
   .sheet .cell.long b{font-size:8pt}
+  .sheet .cell b[lang=ur]{font-size:10pt}.sheet .cell small{font-size:8pt}
   .sheet .cell.empty{border:.008in solid #b5b9c0;opacity:1}
   .sheet .band{height:.36in;display:flex;align-items:center;font:700 14pt "Trebuchet MS",sans-serif;padding-left:.12in;margin-bottom:.06in;width:9.98in;color:#fff;background:var(--tab)}
   .sheet .flap{position:absolute;right:.22in;width:.48in;height:.52in;background:var(--tab);color:#fff;border-radius:0 .1in .1in 0;font:700 8pt "Trebuchet MS",sans-serif;display:flex;align-items:center;justify-content:center;text-align:center}

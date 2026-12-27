@@ -15,7 +15,7 @@ function collect() {
   cards = [];
   [{name: 'Core words', ...book.core}, ...book.tabs].forEach((g, gi) => g.cells.forEach((c, i) => {
     if (!c) return;
-    cards.push({t: c.t, say: c.say, img: c.img, c: c.c, g: gi, i, off: !!c.hide, key: norm(c.t + ' ' + (c.say || '') + ' ' + (ALSO[c.t] || '')), name: norm(c.t)});
+    cards.push({t: c.t, say: c.say, tr: c.tr, names: otherNames(c), img: c.img, c: c.c, g: gi, i, off: !!c.hide, key: norm(c.t + ' ' + (c.say || '') + ' ' + (ALSO[c.t] || '')), name: norm(c.t)});
   }));
   markDups();
 }
@@ -51,8 +51,8 @@ const seen = new IntersectionObserver(es => es.forEach(e => {
 }), {rootMargin: '500px'});
 
 function tile(c, k) {
-  const b = document.createElement('button'), i = new Image(), w = document.createElement('b');
-  b.className = 'tile ' + (c.c || ''); b.card = c; i.alt = ''; w.textContent = c.t; b.append(i, w);
+  const b = document.createElement('button'), i = new Image();
+  b.className = 'tile ' + (c.c || ''); b.card = c; i.alt = ''; b.append(i, ...wordEls(word(c)));
   b.classList.toggle('off', !!c.off);
   if (mode === 'pick') b.setAttribute('aria-pressed', !c.off);
   b.onclick = () => {
@@ -70,12 +70,13 @@ function section(title, items) {
   items.forEach(c => { g.append(tile(c, list.length)); list.push(c); });
   $('list').append(g);
 }
+const tabLabel = t => wordEls(tabWord(t))[0];
 function drawChips() {
   const q = norm($('q').value), off = cards.filter(isOff).length + extra.filter(isOff).length;
   if (group === 'off' && !off && mode !== 'pick' || group === 'extra' && !wide) group = 'all';
-  const groups = [['all', 'All'], ['recent', 'Recent'], ['0', 'Core words'], ...book.tabs.map((t, i) => [String(i + 1), t.name]), ...(wide ? [['extra', 'More symbols']] : []), ...(off || group === 'off' ? [['off', `Turned off (${off})`]] : [])];
+  const groups = [['all', 'All'], ['recent', 'Recent'], ['0', tabLabel('Core words')], ...book.tabs.map((t, i) => [String(i + 1), tabLabel(t.name)]), ...(wide ? [['extra', 'More symbols']] : []), ...(off || group === 'off' ? [['off', `Turned off (${off})`]] : [])];
   $('chips').replaceChildren(...groups.map(([k, n]) => {
-    const b = document.createElement('button'); b.textContent = n; b.setAttribute('aria-pressed', !q && group === k);
+    const b = document.createElement('button'); b.append(n); b.setAttribute('aria-pressed', !q && group === k);
     b.onclick = () => { group = k; $('q').value = ''; scrollTo(0, 0); draw(); }; return b;
   }));
   const on = $('chips').querySelector('[aria-pressed=true]');
@@ -108,14 +109,15 @@ const idOf = c => c.img ? c.g + ':' + c.t : 'x:' + c.n;
 
 /* ---------- one picture, full screen ---------- */
 let awake = null;
+function bigWord(c) { const w = word(c), t = main(w); $('word').replaceChildren(...wordEls(w)); $('word').className = t.length > 11 || /\S{9}/.test(t) ? 'long' : ''; }
 async function open(k, fresh = true) {
   at = (k + list.length) % list.length;
   const c = list[at], img = $('pic').querySelector('img');
   if (document.activeElement) document.activeElement.blur();
-  $('word').textContent = c.t; $('word').className = c.t.length > 11 || /\S{9}/.test(c.t) ? 'long' : '';
+  bigWord(c);
   $('edit').hidden = !c.img && !!c.z; offLabel(c);
   if ($('big').hidden) { $('big').hidden = false; document.body.style.overflow = 'hidden'; if (fresh) history.pushState({big: 1}, ''); }
-  if (auto) speak(said(c));
+  if (auto) speak(word(c));
   img.removeAttribute('src');
   try { const u = await picture(c); if (list[at] === c) img.src = u; } catch {}
   recent = [idOf(c), ...recent.filter(x => x !== idOf(c))].slice(0, 24);
@@ -131,11 +133,11 @@ function hide() {
 const offLabel = c => { $('off').textContent = c.off ? 'Turn on' : 'Turn off'; };
 $('off').onclick = async () => {               // stays open, so a wrong tap can be undone with the same button
   const c = list[at], ok = turn(c); stale = true; offLabel(c);
-  if (await ok) note(c.off ? `${c.t} is off. Find it under “Turned off”.` : `${c.t} is on.`);
+  if (await ok) note(c.off ? `${main(word(c))} is off. Find it under “Turned off”.` : `${main(word(c))} is on.`);
 };
 addEventListener('popstate', hide);              // the phone's back button closes the picture
 $('shut').onclick = () => history.back();
-$('pic').onclick = $('say').onclick = () => speak(said(list[at]));
+$('pic').onclick = $('say').onclick = () => speak(word(list[at]));
 $('prev').onclick = () => open(at - 1); $('next').onclick = () => open(at + 1);
 let x0 = null, y0 = 0;
 $('big').addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive: true});
@@ -162,33 +164,35 @@ function setMode(m) {
   drawStrip(); draw();
 }
 function addWord(c) {
-  sentence.push(c); speak(said(c)); drawStrip();
+  sentence.push(c); speak(word(c)); drawStrip();
   if ($('q').value) { $('q').value = ''; scrollTo(0, 0); draw(); }
 }
 function drawStrip() {
   $('strip').replaceChildren(...Array.from({length: Math.max(3, sentence.length)}, (_, n) => {
     const s = document.createElement('span'), c = sentence[n]; if (!c) return s;
     const i = new Image(); i.alt = ''; picture(c).then(u => { if (u) i.src = u; }).catch(() => {});
-    s.className = 'word ' + (c.c || ''); s.append(i, c.t); return s;
+    s.className = 'word ' + (c.c || ''); s.append(i, ...wordEls(word(c))); return s;
   }));
-  $('strip').scrollLeft = sentence.length > 3 ? 1e6 : 0;
+  $('strip').dir = lang === 'ur' ? 'rtl' : 'ltr';
+  $('strip').scrollLeft = sentence.length > 3 ? lang === 'ur' ? -1e6 : 1e6 : 0;
 }
 $('make').onclick = () => { sentence = []; setMode('make'); };
-$('strip').onclick = () => speak(sentence.map(said).join(' '));
+$('strip').onclick = () => speak(...sentence.map(c => word(c)));
 $('undo').onclick = () => { sentence.pop(); drawStrip(); };
 $('made').onclick = $('picked').onclick = () => setMode('');
 
 /* ---------- add or edit ---------- */
+let readTr;
 function setForm(p) { formPic = p; $('fPic').hidden = !p; if (p) $('fPic').src = src(p); }
 $('add').onclick = () => {
-  editingCard = null; $('fTitle').textContent = 'Add a picture'; $('fText').value = $('q').value.trim(); $('fSay').value = ''; setForm('');
+  editingCard = null; $('fTitle').textContent = 'Add a picture'; $('fText').value = $('q').value.trim(); $('fSay').value = ''; readTr = langFields($('fTr'), {t: ''}); setForm('');
   $('fTab').replaceChildren(...book.tabs.map((t, i) => { const n = t.cells.filter(c => !c).length, o = new Option(`${t.name} (${n} free)`, i); o.disabled = !n; return o; }));
   const free = book.tabs.findIndex((t, i) => t.cells.includes(null) && (!(+group > 0) || i === group - 1));
   $('fTab').value = free < 0 ? book.tabs.findIndex(t => t.cells.includes(null)) : free;
   $('fWhere').hidden = false; $('form').showModal();
 };
 $('edit').onclick = () => {
-  editingCard = list[at]; $('fTitle').textContent = 'Edit picture'; $('fText').value = editingCard.t; $('fSay').value = editingCard.say || '';
+  editingCard = list[at]; $('fTitle').textContent = 'Edit picture'; $('fText').value = editingCard.t; $('fSay').value = editingCard.say || ''; readTr = langFields($('fTr'), editingCard);
   setForm(editingCard.img); $('fWhere').hidden = true; $('form').showModal();
 };
 $('fPhoto').onclick = () => $('filePic').click();
@@ -206,6 +210,7 @@ $('fSave').onclick = async () => {
   const kinds = {People: 'person', Places: 'place'};
   const c = {...(g.cells[i] || {c: kinds[g.name] || 'thing'}), t, img: formPic};
   if (s) c.say = s; else delete c.say;
+  const tr = readTr(); if (tr) c.tr = tr; else delete c.tr;
   if (formPic.startsWith('data:') && !(editingCard && editingCard.img === formPic)) c.photo = true; // a kept picture keeps its own flag
   g.cells[i] = c; $('form').close(); const ok = await save(); collect();
   if (editingCard) {
@@ -215,13 +220,22 @@ $('fSave').onclick = async () => {
 };
 $('fCancel').onclick = () => $('form').close();
 
+/* ---------- language ---------- */
+function relang() {                          // keeps an open picture, a sentence and the place in the list
+  const on = book.langs.on, y = scrollY;
+  $('lang').hidden = on.length < 2; $('lang').textContent = LANGS[lang].short; $('lang').setAttribute('aria-label', `Language: ${LANGS[lang].name}. Tap to change`);
+  if (!cards.length) return;                 // still starting
+  drawStrip(); if ($('big').hidden) { draw(); scrollTo(0, y); } else { stale = true; bigWord(list[at]); }
+}
+$('lang').onclick = () => { const on = book.langs.on; pickLang(on[(on.indexOf(lang) + 1) % on.length]); syncLang(); };
+
 /* ---------- settings ---------- */
 $('more').onclick = () => {
   listVoices(); $('mAuto').checked = auto; $('mWide').checked = wide; $('menu').showModal();
 };
 $('mBoard').hidden = !!SINGLE; $('mBoard').onclick = () => { location.href = 'index.html#board'; };
 $('mClose').onclick = () => $('menu').close();
-$('mVoice').onchange = e => { book.voice = e.target.value; save(); speak('Hello'); };
+$('mVoice').onchange = e => { book.voice = e.target.value; save(); hello('en'); };
 $('mAuto').onchange = e => { auto = e.target.checked; store('readwrite', s => s.put(auto, 'auto')).catch(() => {}); };
 $('mWide').onchange = e => { wide = e.target.checked; draw(); store('readwrite', s => s.put(wide, 'wide')).catch(() => {}); };
 $('mPick').onclick = () => { $('menu').close(); setMode('pick'); };
@@ -229,13 +243,13 @@ $('mExport').onclick = backup;
 $('mImport').onclick = () => $('fileBook').click();
 $('fileBook').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return; $('menu').close();
-  try { book = clean(JSON.parse(await f.text())); group = 'all'; $('q').value = ''; collect(); markExtra(); sentence = []; setMode(''); if (await save(true)) note('Opened ' + book.name + '.'); }
+  try { book = clean(JSON.parse(await f.text())); group = 'all'; $('q').value = ''; syncLang(); collect(); markExtra(); sentence = []; setMode(''); if (await save(true)) note('Opened ' + book.name + '.'); }
   catch { note('That file is not a talk book. Choose a .json file saved from this app.'); }
 };
 
 /* ---------- start ---------- */
 (async () => {
-  await loadBook(); collect();
+  await loadBook(); relang(); collect();
   try { recent = await store('readonly', s => s.get('recent')) || []; auto = await store('readonly', s => s.get('auto')) !== false; wide = await store('readonly', s => s.get('wide')) !== false; } catch {}
   draw(); document.documentElement.dataset.ready = '1';
   try {

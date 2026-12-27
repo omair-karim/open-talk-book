@@ -1,6 +1,6 @@
 // Works offline after the first visit. Change VERSION whenever files change.
-const VERSION = 'otb-6';
-const SHELL = ['./', 'index.html', 'style.css', 'common.js', 'app.js', 'cards.html', 'cards.css', 'cards.js', 'more.json', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'manifest.webmanifest', 'books/starter.json'];
+const VERSION = 'otb-8';
+const SHELL = ['./', 'index.html', 'style.css', 'words.js', 'common.js', 'app.js', 'cards.html', 'cards.css', 'cards.js', 'more.json', 'fonts/nastaliq-urdu.woff2', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'manifest.webmanifest', 'books/starter.json'];
 const fresh = u => new Request(u, {cache: 'reload'}); // skip the browser's own cache, which may still hold the last release
 async function addPictures(c, pics) { // one failed picture must not stop the rest; the page asks again on each visit
   const have = new Set((await c.keys()).map(r => r.url));

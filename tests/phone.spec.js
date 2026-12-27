@@ -299,3 +299,83 @@ test('finder: a three-word sentence is made by typing or tapping, spoken as a wh
   await page.tap('#undo'); await expect(page.locator('#strip .word')).toHaveCount(2);
   await page.tap('#made'); await page.tap('#make'); await expect(page.locator('#strip .word')).toHaveCount(0);
 });
+
+/* ---------- languages ---------- */
+const voice = (page, ...list) => page.evaluate(l => { window.fakeVoices = l.map(([name, lang]) => ({ name, lang, voiceURI: name, localService: true })); }, list);
+const spoken = page => page.evaluate(() => speechLog.map(u => [u.text, u.lang]));
+const logSpeech = page => page.addInitScript(() => { window.speechLog = []; const s = speechSynthesis, was = s.speak; s.speak = u => { speechLog.push({ text: u.text, lang: u.lang }); was(u); }; });
+const pageLang = page => page.getAttribute('html', 'data-lang');
+
+test('languages: the finder shows Urdu in Nastaliq and Roman Urdu, then French, and moves no picture', async ({ page, site }) => {
+  await finder(page, site); const pics = () => page.locator('.tile img').evaluateAll(l => l.length), n = await pics();
+  await page.fill('#q', 'water'); await page.tap('#lang'); await expect(page.locator('#lang')).toHaveText('اردو');
+  const t = page.locator('.tile').first(); await expect(t.locator('b')).toHaveText('پانی'); await expect(t.locator('small')).toHaveText('pani');
+  await page.evaluate(() => document.fonts.load('16px Nastaliq', 'پانی')); expect(await page.evaluate(() => [...document.fonts].some(f => f.family === 'Nastaliq' && f.status === 'loaded'))).toBe(true);
+  await page.fill('#q', ''); await expect.poll(pics).toBe(n);
+  await openMenu(page); await page.selectOption('#lUrdu', 'roman'); await page.tap('#mClose'); await page.fill('#q', 'water'); await expect(t.locator('b')).toHaveText('pani'); await expect(t.locator('small')).toHaveCount(0);
+  await page.tap('#lang'); await expect(t.locator('b')).toHaveText('eau');
+  const stored = () => page.evaluate(() => store('readonly', s => s.get('lang')));
+  await expect.poll(async () => (await stored())?.lang).toBe('fr'); // saved before leaving the page
+  await page.reload(); await ready(page); expect(await pageLang(page)).toBe('fr');
+  expect(words(await kept(page))).toEqual(words(starter()));
+});
+
+test('languages: Urdu uses an Urdu voice, else a Hindi voice with Devanagari, else English', async ({ page, site }) => {
+  await logSpeech(page); await finder(page, site); await page.tap('#lang'); await page.fill('#q', 'pani'); await page.tap('.tile >> nth=0'); await page.evaluate(() => { speechLog.length = 0; });
+  await voice(page, ['Uzma', 'ur-PK'], ['Lekha', 'hi-IN']); await page.tap('#say');
+  await voice(page, ['Eddy', 'en-US'], ['Lekha', 'hi_IN']); await page.tap('#say');
+  await voice(page, ['Eddy', 'en-US']); await page.tap('#say');
+  expect(await spoken(page)).toEqual([['پانی', 'ur-PK'], ['पानी', 'hi-IN'], ['water', 'en-CA']]);
+  await expect(page.locator('#note')).toContainText('no Urdu voice');
+  await voice(page, ['Thomas', 'fr-FR'], ['Amélie', 'fr-CA']); await page.tap('#shut'); await page.tap('#lang'); await page.tap('.tile >> nth=0');
+  expect((await spoken(page)).at(-1)).toEqual(['eau', 'fr-CA']);
+});
+
+test('languages: the schedule changes the language by itself, and a choice by hand lasts until the next time', async ({ page, site }) => {
+  await page.clock.install({ time: new Date(2027, 0, 5, 16, 58) }); await finder(page, site);
+  await openMenu(page); await page.check('#lTimed'); await expect(page.locator('#lNow')).toHaveText(/Now English until 5:00.PM, then Urdu\./); await page.tap('#mClose');
+  expect(await pageLang(page)).toBe('en'); await page.clock.runFor(150000); expect(await pageLang(page)).toBe('ur');
+  await page.tap('#lang'); await page.tap('#lang'); await page.clock.runFor(3600000); expect(await pageLang(page)).toBe('en'); // by hand, still the same evening
+  await page.reload(); await ready(page); expect(await pageLang(page)).toBe('en');
+  const at = (d, h) => page.evaluate(([d, h]) => langNow(new Date(2027, 0, d, h)), [d, h]);
+  expect([await at(6, 3), await at(6, 9), await at(6, 18), await at(7, 3)]).toEqual(['en', 'en', 'ur', 'ur']);
+  await openMenu(page); await page.locator('.slot input').nth(1).fill('20:30'); await page.locator('.slot input').nth(1).dispatchEvent('change');
+  await expect.poll(async () => (await kept(page)).langs.plan.map(p => p.at)).toEqual(['07:00', '20:30']);
+  await page.tap('#lAdd'); await expect(page.locator('.slot')).toHaveCount(3); await page.locator('.slot button').nth(1).tap(); await expect(page.locator('.slot')).toHaveCount(2);
+});
+
+test('languages: one can be switched off, leaves search and the schedule, and the last stays on', async ({ page, site }) => {
+  await finder(page, site); await openMenu(page); await page.check('#lTimed'); await page.uncheck('#l_ur'); await expect(page.locator('#lUrdu')).toHaveCount(0);
+  await expect(page.locator('#lPick option')).toHaveText(['English', 'French']);
+  expect(await page.evaluate(() => langNow(new Date(2027, 0, 5, 20)))).toBe('en');
+  await page.uncheck('#l_fr'); await expect(page.locator('#l_en')).toBeDisabled(); await page.tap('#mClose'); await expect(page.locator('#lang')).toBeHidden();
+  await expect.poll(async () => (await kept(page)).langs.on).toEqual(['en']); await page.reload(); await ready(page); await page.waitForSelector('html[data-more]'); await expect(page.locator('#lang')).toBeHidden();
+  await page.fill('#q', 'kambal'); await expect(page.locator('.none')).toContainText('No picture for');
+  await openMenu(page); await page.check('#l_ur'); await page.uncheck('#l_en'); await page.tap('#mClose'); expect(await pageLang(page)).toBe('ur');
+  await page.fill('#q', 'kambal'); await expect(page.locator('.tile small').first()).toHaveText('kambal'); expect((await tileNames(page)).length).toBeLessThan(5);
+});
+
+test('languages: search finds Roman Urdu, Urdu and French, and English words still come first', async ({ page, site }) => {
+  await finder(page, site); await page.waitForSelector('html[data-more]');
+  for (const [q, w] of [['doodh', 'milk'], ['دودھ', 'milk'], ['آم', 'mango'], ['fromage', 'cheese'], ['paani', 'water']]) { await page.fill('#q', q); await expect(page.locator('.tile b').first()).toHaveText(w); }
+  await page.fill('#q', 'pain'); await expect.poll(async () => (await tileNames(page)).slice(0, 3)).toContain('hurt');
+});
+
+test('languages: your own Urdu word is kept in the book, and other words stay with the list', async ({ page, site }) => {
+  await finder(page, site); await search(page, 'milk'); await page.tap('.tile >> nth=0'); await page.tap('#edit'); await page.tap('#fTr summary');
+  await expect(page.locator('#trUr')).toHaveValue('دودھ'); await page.fill('#trRo', 'dudh'); await page.tap('#fSave'); await expect(page.locator('#form')).toBeHidden();
+  const cell = squares(await kept(page)).find(c => c && c.t === 'milk'); expect(cell.tr).toEqual({ ur: { t: 'دودھ', ro: 'dudh' } });
+  await page.tap('#shut'); await openBook(page, asFile(await kept(page))); await expect(page.locator('#note')).toContainText('Opened');
+  await page.tap('#lang'); await page.fill('#q', 'dudh'); await expect(page.locator('.tile small').first()).toHaveText('dudh');
+});
+
+test('languages: the board changes words but not places, and says a mixed sentence with the right voices', async ({ page, site }) => {
+  await logSpeech(page); await board(page, site); await voice(page, ['Eddy', 'en-US'], ['Lekha', 'hi-IN']);
+  const pics = () => page.locator('.cell').evaluateAll(l => l.map(c => c.querySelector('img')?.getAttribute('src') || '')), was = await pics();
+  await openMenu(page); await page.selectOption('#lPick', 'ur'); await page.tap('#mClose');
+  expect(await pics()).toEqual(was); await expect(page.locator('#core .cell >> nth=2')).toContainText('ہم'); await expect(page.locator('#tabs button').first()).toHaveText('لوگ');
+  await page.evaluate(() => { tab = 3; draw(); }); await page.tap('#core .cell >> nth=2'); await page.tap('#core .cell >> nth=14'); await page.locator('#fringe .cell', { hasText: 'Row Your Boat' }).tap();
+  await page.evaluate(() => { speechLog.length = 0; }); await page.tap('#strip');
+  expect(await spoken(page)).toEqual([['हम चाहिए', 'hi-IN'], ['Row Your Boat', 'en-CA']]);
+  await expect(page.locator('#strip')).toHaveAttribute('dir', 'rtl');
+});

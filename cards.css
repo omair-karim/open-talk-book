@@ -1,3 +1,4 @@
+@font-face{font-family:Nastaliq;src:local("Noto Nastaliq Urdu"),url(fonts/nastaliq-urdu.woff2) format("woff2");font-weight:400 700;font-display:swap}
 :root{--person:#ffe680;--action:#bfe8b0;--describe:#b9dcff;--thing:#ffd3a6;--social:#ffc4dc;--place:#d9c8f5;--ink:#16181d;--blue:#0b57d0}
 *{box-sizing:border-box}
 html,body{margin:0;background:#f1f2f5;color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif}
@@ -9,6 +10,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 header{position:sticky;top:0;z-index:2;background:var(--blue);padding:calc(10px + env(safe-area-inset-top)) 10px 0}
 .find{display:flex;gap:8px}
 #q{flex:1;min-width:0;height:50px;border:0;border-radius:12px;padding:0 14px;font-size:18px;background:#fff}
+#lang{width:52px;border:0;border-radius:12px;background:#ffffff2e;color:#fff;font-size:16px;font-weight:700}
 #more{width:50px;border:0;border-radius:12px;background:#ffffff2e;color:#fff;font-size:24px;line-height:1}
 #chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
 #chips::-webkit-scrollbar{display:none}
@@ -21,6 +23,11 @@ main h2:first-child{margin-top:2px}
 .tile{border:1.5px solid #00000026;border-radius:12px;background:var(--bg,#fff);padding:6px;height:128px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;overflow:hidden;content-visibility:auto;contain-intrinsic-size:100px 128px}
 .tile img{flex:1;min-height:0;width:100%;object-fit:contain;border-radius:8px}
 .tile b{font-size:14px;line-height:1.1;max-width:100%;overflow-wrap:anywhere;text-align:center}
+.tile small{font-size:13px;line-height:1.1;max-width:100%;overflow-wrap:anywhere;text-align:center;font-weight:700}
+[lang=ur]{font-family:Nastaliq,"Noto Nastaliq Urdu",serif}
+.tile b[lang=ur]{font-size:16px;line-height:2.1;overflow-wrap:normal}
+[data-lang=ur] .tile{height:158px;contain-intrinsic-size:100px 158px}
+#chips [lang=ur]{line-height:1.4;font-size:14px;display:inline-block}
 .none{padding:24px 6px;line-height:1.5}
 .person{--bg:var(--person)}.action{--bg:var(--action)}.describe{--bg:var(--describe)}.thing{--bg:var(--thing)}.social{--bg:var(--social)}.place{--bg:var(--place)}
 .tile.off{background:#fff;border-style:dashed}
@@ -34,6 +41,8 @@ main h2:first-child{margin-top:2px}
 #strip span{flex:0 0 calc((100% - 10px)/3);height:88px;border-radius:10px;border:2px dashed #ffffff80;display:flex;flex-direction:column;align-items:center;overflow:hidden;padding:3px;font-size:13px;font-weight:700;line-height:1.1}
 #strip .word{border:0;background:var(--bg,#fff)}
 #strip img{flex:1;min-height:0;width:100%;object-fit:contain}
+[data-lang=ur] #strip span{height:124px}#strip small{margin-top:5px}
+#strip b[lang=ur]{font-size:14px;line-height:2.1}
 #undo,#made{flex:none;width:46px;border:0;border-radius:10px;background:#ffffff2e;color:#fff;font-size:20px}
 #picking{align-items:center;color:#fff}
 #picking p{flex:1;margin:0;font-size:14px;line-height:1.3}
@@ -45,6 +54,8 @@ main h2:first-child{margin-top:2px}
 #pic img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
 #word{margin:0;padding:8px 14px 4px;text-align:center;font-size:clamp(40px,14vw,92px);line-height:1.02;overflow-wrap:anywhere}
 #word.long{font-size:clamp(30px,9.5vw,64px)}
+#word b,#word small{display:block}
+#word b[lang=ur]{line-height:1.75}#word small{font-size:.5em;line-height:1.1}
 .bar{display:flex;gap:10px;padding:12px}
 .bar button{height:62px;border:0;border-radius:14px;background:#e4e7ec;font-size:34px;width:78px;line-height:1}
 #say{flex:1;background:var(--blue);color:#fff;font-size:20px;font-weight:700}
@@ -64,3 +75,8 @@ dialog input:not([type=checkbox]),dialog select{display:block;width:100%;padding
 #note:empty{display:none}
 .hint{font-size:14px;margin:-6px 0 12px}
 .credit{font-size:12px;color:#555b66;margin:0 0 12px}
+#mLangs h3{margin:14px 0 6px;font-size:17px}
+.slot{display:flex;gap:6px;align-items:center;margin:0 0 8px}.slot input{flex:1.25 1 0!important}.slot input,.slot select{padding:11px 6px!important;flex:1 1 0;min-width:0;width:auto!important;margin:0!important}.slot button{width:44px;flex:none;margin:0;padding:11px 0}
+.lnow{margin:4px 0 12px;font-weight:700;font-size:14px}
+details{margin:0 0 12px}summary{padding:8px 0;font-weight:700;font-size:15px}
+input[lang=ur]{font-family:Nastaliq,serif;line-height:2.1}

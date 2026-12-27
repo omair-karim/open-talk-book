@@ -313,7 +313,9 @@ test('languages: the finder shows Urdu in Nastaliq and Roman Urdu, then French, 
   await page.fill('#q', ''); await expect.poll(pics).toBe(n);
   await openMenu(page); await page.selectOption('#lUrdu', 'roman'); await page.tap('#mClose'); await page.fill('#q', 'water'); await expect(t.locator('b')).toHaveText('pani'); await expect(t.locator('small')).toHaveCount(0);
   await page.tap('#lang'); await expect(t.locator('b')).toHaveText('eau');
-  await page.reload(); await ready(page); expect(await pageLang(page)).toBe('fr'); // the choice is kept
+  const stored = () => page.evaluate(() => store('readonly', s => s.get('lang')));
+  await expect.poll(async () => (await stored())?.lang).toBe('fr'); // saved before leaving the page
+  await page.reload(); await ready(page); expect(await pageLang(page)).toBe('fr');
   expect(words(await kept(page))).toEqual(words(starter()));
 });
 
@@ -346,7 +348,7 @@ test('languages: one can be switched off, leaves search and the schedule, and th
   await expect(page.locator('#lPick option')).toHaveText(['English', 'French']);
   expect(await page.evaluate(() => langNow(new Date(2027, 0, 5, 20)))).toBe('en');
   await page.uncheck('#l_fr'); await expect(page.locator('#l_en')).toBeDisabled(); await page.tap('#mClose'); await expect(page.locator('#lang')).toBeHidden();
-  await page.reload(); await ready(page); await page.waitForSelector('html[data-more]'); await expect(page.locator('#lang')).toBeHidden();
+  await expect.poll(async () => (await kept(page)).langs.on).toEqual(['en']); await page.reload(); await ready(page); await page.waitForSelector('html[data-more]'); await expect(page.locator('#lang')).toBeHidden();
   await page.fill('#q', 'kambal'); await expect(page.locator('.none')).toContainText('No picture for');
   await openMenu(page); await page.check('#l_ur'); await page.uncheck('#l_en'); await page.tap('#mClose'); expect(await pageLang(page)).toBe('ur');
   await page.fill('#q', 'kambal'); await expect(page.locator('.tile small').first()).toHaveText('kambal'); expect((await tileNames(page)).length).toBeLessThan(5);

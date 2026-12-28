@@ -95,12 +95,13 @@ setInterval(tick, 10000); document.addEventListener('visibilitychange', tick);
 
 // What a square shows and says in language l: {lang, t, say}, for Urdu also ro (Roman Urdu) and hi (Devanagari). No word there: English.
 function word(c, l = lang) {
-  const en = c.say || c.t, said = {lang: 'en', t: c.t, say: en, en}; if (l === 'en') return said;
-  const k = c.t.toLowerCase().trim(), row = DICT.get(k + '@' + (c.kind || c.c)) || DICT.get(k), own = c.tr && c.tr[l];
+  const k = c.t.toLowerCase().trim(), [ar, latin] = !c.say && typeof ARABIC !== 'undefined' && Object.hasOwn(ARABIC, k) ? ARABIC[k] : []; // a family's own "say" wins
+  const en = c.say || latin || c.t, said = {lang: 'en', t: c.t, say: en, en, ar}; if (l === 'en') return said;
+  const row = DICT.get(k + '@' + (c.kind || c.c)) || DICT.get(k), own = c.tr && c.tr[l];
   const [t, say] = row ? [row[l === 'fr' ? 1 : 2]].flatMap(x => x.includes('=') ? x.split('=') : [x, x.split(' / ')[0]]) : ['', ''];
   const ro = row && l === 'ur' ? row[4].split(',')[0] : '';
   if (own) return {lang: l, t: own.t || '', say: own.t === t ? say : own.t || '', ro: own.ro || '', hi: own.t === t && row && l === 'ur' ? row[3] : '', en};
-  return row ? {lang: l, t, say, ro, hi: l === 'ur' ? row[3] : '', en} : said;
+  return row ? {lang: l, t, say, ro, hi: l === 'ur' ? row[3] : '', en, ar} : said;
 }
 const main = w => w.lang === 'ur' && w.ro && (book.langs.urdu === 'roman' || !w.t) ? w.ro : w.t; // the one word to show where there is room for one
 function wordEls(w) {
@@ -189,6 +190,7 @@ const fits = (v, l) => (l === 'ur' ? /^(ur|hi)([-_]|$)/i : /^fr([-_]|$)/i).test(
 const ownVoice = l => { const k = book.langs.voices[l]; return k ? voices().find(v => voiceKey(v) === k && fits(v, l)) : undefined; };
 const warned = new Set();
 function voiced(w) {                         // the text, language and voice for one word
+  const arabic = w.ar && voices().find(x => /^ar([-_]|$)/i.test(x.lang)); if (arabic) return {text: w.ar, lang: arabic.lang};
   if (w.lang === 'en') { const v = chosenVoice(); return {text: w.en, lang: v ? v.lang : book.lang, v}; }
   const all = voices(), v = ownVoice(w.lang), first = re => all.find(x => re.test(x.lang));
   const has = v || (w.lang === 'fr' ? first(/^fr[-_]ca/i) || first(/^fr([-_]|$)/i) : first(/^ur([-_]|$)/i) || first(/^hi([-_]|$)/i));

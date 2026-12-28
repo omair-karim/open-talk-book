@@ -40,6 +40,8 @@ Words can be shown and spoken in English, Urdu and French. On the phone, tap the
 
 Search finds a word in any language that is on, including Roman Urdu. Pictures never move when the language changes, and the board prints in the language it is showing. Buttons and menus stay in English.
 
+Allah, Muhammad SAW and Kalima (the first Kalima) are among the extra symbols. They are said in Arabic in every language when the device has an Arabic voice. The list is `ARABIC` in `words.js`.
+
 `words.js` holds the words: everything in the starter book except song titles, and about 350 everyday extra symbols. Anything else stays in English. To correct one square, edit it and open **In other languages**. To correct it for everyone, change its line in `words.js`. The lists were drafted by an AI and need checking by fluent speakers.
 
 Sentences are said word by word in the order you tap them, not rearranged into French or Urdu grammar. A device without an Urdu voice uses a Hindi voice, given the same words in Devanagari. A device with neither says the English word.

@@ -780,4 +780,13 @@ write|écrire|لکھنا|लिखना|likhna
 yawn|bâiller|جمائی|जमाई|jamai
 yesterday|hier|کل (گزرا ہوا)=کل|कल|kal
 young|jeune|چھوٹی عمر|छोटी उम्र|choti umar
+allah|Allah|اللہ|अल्लाह|Allah
+muhammad saw|Muhammad SAW=Mouhammad, sallallahou alayhi wa sallam|محمد ﷺ=محمد صلی اللہ علیہ وسلم|मुहम्मद सल्लल्लाहु अलैहि वसल्लम|Muhammad SAW, muhammad
+kalima|Chahada=La ilaha illallah, Mouhammadour rassouloullah|کلمہ=لا الہ الا اللہ محمد رسول اللہ|ला इलाहा इल्लल्लाह, मुहम्मदुर रसूलुल्लाह|Kalma, kalima, shahada
 `;
+// Said in Arabic whatever language is showing, when the device has an Arabic voice: [Arabic, spelling for an English voice when it has none]
+const ARABIC = {
+  allah: ['الله', 'Allah'],
+  'muhammad saw': ['محمد صلى الله عليه وسلم', 'Muhammad, sallallahu alayhi wa sallam'],
+  kalima: ['لا إله إلا الله، محمد رسول الله', 'La ilaha illallah, Muhammadur rasulullah'],
+};

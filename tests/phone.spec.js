@@ -379,3 +379,15 @@ test('languages: the board changes words but not places, and says a mixed senten
   expect(await spoken(page)).toEqual([['हम चाहिए', 'hi-IN'], ['Row Your Boat', 'en-CA']]);
   await expect(page.locator('#strip')).toHaveAttribute('dir', 'rtl');
 });
+
+test('Allah, Muhammad SAW and Kalima: found by many spellings, said in Arabic in every language, else spelled out', async ({ page, site }) => {
+  await logSpeech(page); await finder(page, site); await page.waitForSelector('html[data-more]');
+  for (const [q, w] of [['allah', 'Allah'], ['الله', 'Allah'], ['khuda', 'Allah'], ['mohammed', 'Muhammad SAW'], ['muhammad', 'Muhammad SAW'], ['kalma', 'Kalima'], ['shahada', 'Kalima'], ['کلمہ', 'Kalima']]) { await page.fill('#q', q); await expect(page.locator('.tile b').first()).toHaveText(w); }
+  await page.tap('.tile >> nth=0'); await expect.poll(() => page.locator('#pic img').evaluate(i => i.naturalWidth)).toBeGreaterThan(100);
+  await page.evaluate(() => { speechLog.length = 0; }); await voice(page, ['Eddy', 'en-US'], ['Majed', 'ar-001']); await page.tap('#say');
+  await voice(page, ['Eddy', 'en-US']); await page.tap('#say');
+  await page.tap('#shut'); await page.tap('#lang'); await expect(page.locator('.tile b').first()).toHaveText('کلمہ');
+  await voice(page, ['Majed', 'ar-001'], ['Lekha', 'hi-IN']); await page.tap('.tile >> nth=0'); await voice(page, ['Lekha', 'hi-IN']); await page.tap('#say');
+  const ar = ['لا إله إلا الله، محمد رسول الله', 'ar-001'];
+  expect(await spoken(page)).toEqual([ar, ['La ilaha illallah, Muhammadur rasulullah', 'en-CA'], ar, ['ला इलाहा इल्लल्लाह, मुहम्मदुर रसूलुल्लाह', 'hi-IN']]);
+});

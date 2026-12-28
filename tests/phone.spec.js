@@ -392,9 +392,9 @@ test('Allah, Muhammad SAW and Kalima: found by many spellings, said in Arabic in
   expect(await spoken(page)).toEqual([ar, ['La ilaha illallah, Muhammadur rasulullah', 'en-CA'], ar, ['ला इलाहा इल्लल्लाह, मुहम्मदुर रसूलुल्लाह', 'hi-IN']]);
 });
 
-test('duas: searching "dua" lists all 13, everyday words find the right one, and it is said in Arabic', async ({ page, site }) => {
+test('duas: searching "dua" lists all 14, everyday words find the right one, and it is said in Arabic', async ({ page, site }) => {
   await logSpeech(page); await finder(page, site); await page.waitForSelector('html[data-more]');
-  await page.fill('#q', 'dua'); await expect.poll(async () => (await tileNames(page)).filter(t => t.startsWith('Dua ')).length).toBe(13);
+  await page.fill('#q', 'dua'); await expect.poll(async () => (await tileNames(page)).filter(t => t.startsWith('Dua ')).length).toBe(14);
   expect(await page.evaluate(() => Object.keys(ARABIC).filter(k => !extra.some(c => c.t.toLowerCase() === k) || !DICT.has(k)))).toEqual([]);
   for (const [q, w] of [['dua sleep', 'Dua before sleeping'], ['new dress', 'Dua new clothes'], ['bismillah', 'Dua before eating'], ['coming out of washroom', 'Dua leaving washroom'], ['dua wake', 'Dua waking up'], ['sone ki dua', 'Dua before sleeping']]) { await page.fill('#q', q); await expect.poll(() => tileNames(page), q).toContain(w); }
   await page.fill('#q', 'dua leaving washroom'); await voice(page, ['Majed', 'ar-001']); await expect(page.locator('.tile')).toHaveCount(1); await page.tap('.tile >> nth=0');

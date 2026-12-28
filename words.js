@@ -802,17 +802,18 @@ const ARABIC = {
   allah: ['الله', 'Allah'],
   'muhammad saw': ['محمد صلى الله عليه وسلم', 'Muhammad, sallallahu alayhi wa sallam'],
   kalima: ['لا إله إلا الله، محمد رسول الله', 'La ilaha illallah, Muhammadur rasulullah'],
-  'dua before sleeping': ['بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا', 'Bismika Allahumma amootu wa ahya'],
-  'dua waking up': ['الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ', 'Alhamdu lillahil-lathee ahyana baada ma amatana wa ilayhin-nushoor'],
-  'dua entering washroom': ['اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ', 'Allahumma innee aoothu bika minal khubuthi wal khabaa-ith'],
-  'dua leaving washroom': ['غُفْرَانَكَ', 'Ghufraanak'],
-  'dua getting dressed': ['الْحَمْدُ لِلَّهِ الَّذِي كَسَانِي هَذَا الثَّوْبَ وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ', 'Alhamdu lillahil-lathee kasaanee haathath-thawba wa razaqaneehi min ghayri hawlin minnee wa la quwwah'],
-  'dua new clothes': ['اللَّهُمَّ لَكَ الْحَمْدُ أَنْتَ كَسَوْتَنِيهِ أَسْأَلُكَ مِنْ خَيْرِهِ وَخَيْرِ مَا صُنِعَ لَهُ وَأَعُوذُ بِكَ مِنْ شَرِّهِ وَشَرِّ مَا صُنِعَ لَهُ', 'Allahumma lakal hamdu anta kasawtaneeh, as-aluka min khayrihi wa khayri ma sunia lah, wa aoothu bika min sharrihi wa sharri ma sunia lah'],
-  'dua before eating': ['بِسْمِ اللَّهِ', 'Bismillah'],
-  'dua after eating': ['الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ', 'Alhamdu lillahil-lathee atamanee haatha wa razaqaneehi min ghayri hawlin minnee wa la quwwah'],
-  'dua leaving home': ['بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', 'Bismillah, tawakkaltu alallah, wa la hawla wa la quwwata illa billah'],
-  'dua entering home': ['بِسْمِ اللَّهِ وَلَجْنَا وَبِسْمِ اللَّهِ خَرَجْنَا وَعَلَى رَبِّنَا تَوَكَّلْنَا', 'Bismillahi walajna, wa bismillahi kharajna, wa ala rabbina tawakkalna'],
-  'dua entering mosque': ['اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ', 'Allahummaf-tah lee abwaaba rahmatik'],
-  'dua leaving mosque': ['اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ', 'Allahumma innee as-aluka min fadlik'],
-  'dua for travel': ['سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ', 'Subhaanal-lathee sakhkhara lana haatha wa ma kunna lahu muqrineen, wa inna ila rabbina lamunqaliboon'],
+  // each dua is worded as in the source named beside it
+  'dua before sleeping': ['بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا', 'Bismika Allahumma amootu wa ahya'], // Bukhari 6324
+  'dua waking up': ['الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ', 'Alhamdu lillahil-lathee ahyana baada ma amatana wa ilayhin-nushoor'], // Bukhari 6324
+  'dua entering washroom': ['اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ', 'Allahumma innee aoothu bika minal khubuthi wal khabaa-ith'], // Bukhari 142
+  'dua leaving washroom': ['غُفْرَانَكَ', 'Ghufraanak'], // Abu Dawud 30
+  'dua getting dressed': ['الْحَمْدُ لِلَّهِ الَّذِي كَسَانِي هَذَا الثَّوْبَ وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ', 'Alhamdu lillahil-lathee kasaanee haathath-thawba wa razaqaneehi min ghayri hawlin minnee wa la quwwah'], // Abu Dawud 4023
+  'dua new clothes': ['اللَّهُمَّ لَكَ الْحَمْدُ أَنْتَ كَسَوْتَنِيهِ أَسْأَلُكَ مِنْ خَيْرِهِ وَخَيْرِ مَا صُنِعَ لَهُ وَأَعُوذُ بِكَ مِنْ شَرِّهِ وَشَرِّ مَا صُنِعَ لَهُ', 'Allahumma lakal hamdu anta kasawtaneeh, as-aluka min khayrihi wa khayri ma sunia lah, wa aoothu bika min sharrihi wa sharri ma sunia lah'], // Abu Dawud 4020
+  'dua before eating': ['بِسْمِ اللَّهِ', 'Bismillah'], // Tirmidhi 1858
+  'dua after eating': ['الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ', 'Alhamdu lillahil-lathee atamanee haatha wa razaqaneehi min ghayri hawlin minnee wa la quwwah'], // Tirmidhi 3458
+  'dua leaving home': ['بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', 'Bismillah, tawakkaltu alallah, la hawla wa la quwwata illa billah'], // Abu Dawud 5095
+  'dua entering home': ['بِسْمِ اللَّهِ السَّلَامُ عَلَيْكُمْ', 'Bismillah, assalamu alaykum'], // Muslim 2018: mention Allah on entering; and the salam, Quran 24:61
+  'dua entering mosque': ['اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ', 'Allahummaf-tah lee abwaaba rahmatik'], // Muslim 713
+  'dua leaving mosque': ['اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ', 'Allahumma innee as-aluka min fadlik'], // Muslim 713
+  'dua for travel': ['سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ', 'Subhaanal-lathee sakhkhara lana haatha wa ma kunna lahu muqrineen, wa inna ila rabbina lamunqaliboon'], // Muslim 1342, Quran 43:13-14
 };

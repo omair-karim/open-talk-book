@@ -783,10 +783,36 @@ young|jeune|چھوٹی عمر|छोटी उम्र|choti umar
 allah|Allah|اللہ|अल्लाह|Allah
 muhammad saw|Muhammad SAW=Mouhammad, sallallahou alayhi wa sallam|محمد ﷺ=محمد صلی اللہ علیہ وسلم|मुहम्मद सल्लल्लाहु अलैहि वसल्लम|Muhammad SAW, muhammad
 kalima|Chahada=La ilaha illallah, Mouhammadour rassouloullah|کلمہ=لا الہ الا اللہ محمد رسول اللہ|ला इलाहा इल्लल्लाह, मुहम्मदुर रसूलुल्लाह|Kalma, kalima, shahada
+dua before sleeping|Doua avant de dormir|سونے کی دعا|सोने की दुआ|Sone ki dua
+dua waking up|Doua au réveil|جاگنے کی دعا|जागने की दुआ|Jaagne ki dua
+dua entering washroom|Doua en entrant aux toilettes|واش روم جانے کی دعا|वॉशरूम जाने की दुआ|Washroom jaane ki dua
+dua leaving washroom|Doua en sortant des toilettes|واش روم سے نکلنے کی دعا|वॉशरूम से निकलने की दुआ|Washroom se nikalne ki dua
+dua getting dressed|Doua en s’habillant|کپڑے پہننے کی دعا|कपड़े पहनने की दुआ|Kapray pehnne ki dua
+dua new clothes|Doua pour un vêtement neuf|نئے کپڑوں کی دعا|नए कपड़ों की दुआ|Naye kapron ki dua
+dua before eating|Doua avant de manger|کھانے سے پہلے کی دعا|खाने से पहले की दुआ|Khane se pehle ki dua
+dua after eating|Doua après avoir mangé|کھانے کے بعد کی دعا|खाने के बाद की दुआ|Khane ke baad ki dua
+dua leaving home|Doua en sortant de la maison|گھر سے نکلنے کی دعا|घर से निकलने की दुआ|Ghar se nikalne ki dua
+dua entering home|Doua en entrant à la maison|گھر آنے کی دعا|घर आने की दुआ|Ghar aane ki dua
+dua entering mosque|Doua en entrant à la mosquée|مسجد میں جانے کی دعا|मस्जिद में जाने की दुआ|Masjid mein jaane ki dua
+dua leaving mosque|Doua en sortant de la mosquée|مسجد سے نکلنے کی دعا|मस्जिद से निकलने की दुआ|Masjid se nikalne ki dua
+dua for travel|Doua du voyage|سفر کی دعا|सफ़र की दुआ|Safar ki dua
 `;
 // Said in Arabic whatever language is showing, when the device has an Arabic voice: [Arabic, spelling for an English voice when it has none]
 const ARABIC = {
   allah: ['الله', 'Allah'],
   'muhammad saw': ['محمد صلى الله عليه وسلم', 'Muhammad, sallallahu alayhi wa sallam'],
   kalima: ['لا إله إلا الله، محمد رسول الله', 'La ilaha illallah, Muhammadur rasulullah'],
+  'dua before sleeping': ['بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا', 'Bismika Allahumma amootu wa ahya'],
+  'dua waking up': ['الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ', 'Alhamdu lillahil-lathee ahyana baada ma amatana wa ilayhin-nushoor'],
+  'dua entering washroom': ['اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ', 'Allahumma innee aoothu bika minal khubuthi wal khabaa-ith'],
+  'dua leaving washroom': ['غُفْرَانَكَ', 'Ghufraanak'],
+  'dua getting dressed': ['الْحَمْدُ لِلَّهِ الَّذِي كَسَانِي هَذَا الثَّوْبَ وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ', 'Alhamdu lillahil-lathee kasaanee haathath-thawba wa razaqaneehi min ghayri hawlin minnee wa la quwwah'],
+  'dua new clothes': ['اللَّهُمَّ لَكَ الْحَمْدُ أَنْتَ كَسَوْتَنِيهِ أَسْأَلُكَ مِنْ خَيْرِهِ وَخَيْرِ مَا صُنِعَ لَهُ وَأَعُوذُ بِكَ مِنْ شَرِّهِ وَشَرِّ مَا صُنِعَ لَهُ', 'Allahumma lakal hamdu anta kasawtaneeh, as-aluka min khayrihi wa khayri ma sunia lah, wa aoothu bika min sharrihi wa sharri ma sunia lah'],
+  'dua before eating': ['بِسْمِ اللَّهِ', 'Bismillah'],
+  'dua after eating': ['الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ', 'Alhamdu lillahil-lathee atamanee haatha wa razaqaneehi min ghayri hawlin minnee wa la quwwah'],
+  'dua leaving home': ['بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', 'Bismillah, tawakkaltu alallah, wa la hawla wa la quwwata illa billah'],
+  'dua entering home': ['بِسْمِ اللَّهِ وَلَجْنَا وَبِسْمِ اللَّهِ خَرَجْنَا وَعَلَى رَبِّنَا تَوَكَّلْنَا', 'Bismillahi walajna, wa bismillahi kharajna, wa ala rabbina tawakkalna'],
+  'dua entering mosque': ['اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ', 'Allahummaf-tah lee abwaaba rahmatik'],
+  'dua leaving mosque': ['اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ', 'Allahumma innee as-aluka min fadlik'],
+  'dua for travel': ['سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ', 'Subhaanal-lathee sakhkhara lana haatha wa ma kunna lahu muqrineen, wa inna ila rabbina lamunqaliboon'],
 };

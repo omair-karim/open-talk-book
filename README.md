@@ -40,6 +40,8 @@ Words can be shown and spoken in English, Urdu and French. On the phone, tap the
 
 Search finds a word in any language that is on, including Roman Urdu. Pictures never move when the language changes, and the board prints in the language it is showing. Buttons and menus stay in English.
 
+Allah, Muhammad SAW, Kalima (the first Kalima) and 14 everyday duas (search "dua") are among the extra symbols. They are said in Arabic in every language when the device has an Arabic voice. The list is `ARABIC` in `words.js`.
+
 `words.js` holds the words: everything in the starter book except song titles, and about 350 everyday extra symbols. Anything else stays in English. To correct one square, edit it and open **In other languages**. To correct it for everyone, change its line in `words.js`. The lists were drafted by an AI and need checking by fluent speakers.
 
 Sentences are said word by word in the order you tap them, not rearranged into French or Urdu grammar. A device without an Urdu voice uses a Hindi voice, given the same words in Devanagari. A device with neither says the English word.
@@ -93,8 +95,9 @@ They emulate a phone's screen and touch, with a stand-in for the voice. Before s
 
 ## Licences
 
-- Code: MIT, see `LICENSE`.
-- Symbols: CC BY-SA 4.0, see `symbols/ATTRIBUTION.md`.
+- Code: MIT, see `LICENSE`. This does not cover the pictures or the font.
+- Pictures in `symbols/` and `more.json`: CC BY-SA 4.0, see `symbols/ATTRIBUTION.md`.
+- Brand names in symbol labels, such as Lego, belong to their owners, who have no link to this project.
 - Urdu font: Noto Nastaliq Urdu, SIL Open Font License 1.1, see `fonts/OFL.txt`.
 
 Please don't contribute Boardmaker/PCS, SymbolStix or other commercial symbols.

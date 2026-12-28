@@ -267,6 +267,7 @@ test('finder: several pictures, also extra symbols, are turned off in one go and
   const saved = await kept(page); expect(words(saved)).toEqual(words(starter())); expect(saved.off).toHaveLength(1);
   await openBook(page, asFile(starter())); await expect(page.locator('#note')).toContainText('Opened'); await expect(chip(page, 'Turned off')).toHaveCount(0);
   await openBook(page, asFile(saved)); await expect(chip(page, 'Turned off (3)')).toHaveCount(1);
+  await expect.poll(async () => (await kept(page)).off?.length).toBe(1); // saved, not only shown, before leaving the page
   await board(page, site); await expect(page.locator('.cell.masked')).toHaveCount(squares(saved).filter(c => c && c.hide).length);
 });
 
@@ -377,4 +378,26 @@ test('languages: the board changes words but not places, and says a mixed senten
   await page.evaluate(() => { speechLog.length = 0; }); await page.tap('#strip');
   expect(await spoken(page)).toEqual([['हम चाहिए', 'hi-IN'], ['Row Your Boat', 'en-CA']]);
   await expect(page.locator('#strip')).toHaveAttribute('dir', 'rtl');
+});
+
+test('Allah, Muhammad SAW and Kalima: found by many spellings, said in Arabic in every language, else spelled out', async ({ page, site }) => {
+  await logSpeech(page); await finder(page, site); await page.waitForSelector('html[data-more]');
+  for (const [q, w] of [['allah', 'Allah'], ['الله', 'Allah'], ['khuda', 'Allah'], ['mohammed', 'Muhammad SAW'], ['muhammad', 'Muhammad SAW'], ['kalma', 'Kalima'], ['shahada', 'Kalima'], ['کلمہ', 'Kalima']]) { await page.fill('#q', q); await expect(page.locator('.tile b').first()).toHaveText(w); }
+  await page.tap('.tile >> nth=0'); await expect.poll(() => page.locator('#pic img').evaluate(i => i.naturalWidth)).toBeGreaterThan(100);
+  await page.evaluate(() => { speechLog.length = 0; }); await voice(page, ['Eddy', 'en-US'], ['Majed', 'ar-001']); await page.tap('#say');
+  await voice(page, ['Eddy', 'en-US']); await page.tap('#say');
+  await page.tap('#shut'); await page.tap('#lang'); await expect(page.locator('.tile b').first()).toHaveText('کلمہ');
+  await voice(page, ['Majed', 'ar-001'], ['Lekha', 'hi-IN']); await page.tap('.tile >> nth=0'); await voice(page, ['Lekha', 'hi-IN']); await page.tap('#say');
+  const ar = ['لا إله إلا الله، محمد رسول الله', 'ar-001'];
+  expect(await spoken(page)).toEqual([ar, ['La ilaha illallah, Muhammadur rasulullah', 'en-CA'], ar, ['ला इलाहा इल्लल्लाह, मुहम्मदुर रसूलुल्लाह', 'hi-IN']]);
+});
+
+test('duas: searching "dua" lists all 14, everyday words find the right one, and it is said in Arabic', async ({ page, site }) => {
+  await logSpeech(page); await finder(page, site); await page.waitForSelector('html[data-more]');
+  await page.fill('#q', 'dua'); await expect.poll(async () => (await tileNames(page)).filter(t => t.startsWith('Dua ')).length).toBe(14);
+  expect(await page.evaluate(() => Object.keys(ARABIC).filter(k => !extra.some(c => c.t.toLowerCase() === k) || !DICT.has(k)))).toEqual([]);
+  for (const [q, w] of [['dua sleep', 'Dua before sleeping'], ['new dress', 'Dua new clothes'], ['bismillah', 'Dua before eating'], ['coming out of washroom', 'Dua leaving washroom'], ['dua wake', 'Dua waking up'], ['sone ki dua', 'Dua before sleeping']]) { await page.fill('#q', q); await expect.poll(() => tileNames(page), q).toContain(w); }
+  await page.fill('#q', 'dua leaving washroom'); await voice(page, ['Majed', 'ar-001']); await expect(page.locator('.tile')).toHaveCount(1); await page.tap('.tile >> nth=0');
+  await expect.poll(() => page.locator('#pic img').evaluate(i => i.naturalWidth)).toBeGreaterThan(100);
+  expect(await spoken(page)).toEqual([['غُفْرَانَكَ', 'ar-001']]);
 });

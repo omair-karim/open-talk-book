@@ -780,4 +780,42 @@ write|écrire|لکھنا|लिखना|likhna
 yawn|bâiller|جمائی|जमाई|jamai
 yesterday|hier|کل (گزرا ہوا)=کل|कल|kal
 young|jeune|چھوٹی عمر|छोटी उम्र|choti umar
+allah|Allah|اللہ|अल्लाह|Allah
+muhammad saw|Muhammad SAW=Mouhammad, sallallahou alayhi wa sallam|محمد ﷺ=محمد صلی اللہ علیہ وسلم|मुहम्मद सल्लल्लाहु अलैहि वसल्लम|Muhammad SAW, muhammad
+kalima|Chahada=La ilaha illallah, Mouhammadour rassouloullah|کلمہ=لا الہ الا اللہ محمد رسول اللہ|ला इलाहा इल्लल्लाह, मुहम्मदुर रसूलुल्लाह|Kalma, kalima, shahada
+dua before sleeping|Doua avant de dormir|سونے کی دعا|सोने की दुआ|Sone ki dua
+dua waking up|Doua au réveil|جاگنے کی دعا|जागने की दुआ|Jaagne ki dua
+dua entering washroom|Doua en entrant aux toilettes|واش روم جانے کی دعا|वॉशरूम जाने की दुआ|Washroom jaane ki dua
+dua leaving washroom|Doua en sortant des toilettes|واش روم سے نکلنے کی دعا|वॉशरूम से निकलने की दुआ|Washroom se nikalne ki dua
+dua getting dressed|Doua en s’habillant|کپڑے پہننے کی دعا|कपड़े पहनने की दुआ|Kapray pehnne ki dua
+dua new clothes|Doua pour un vêtement neuf|نئے کپڑوں کی دعا|नए कपड़ों की दुआ|Naye kapron ki dua
+dua before eating|Doua avant de manger|کھانے سے پہلے کی دعا|खाने से पहले की दुआ|Khane se pehle ki dua
+dua after eating|Doua après avoir mangé|کھانے کے بعد کی دعا|खाने के बाद की दुआ|Khane ke baad ki dua
+dua leaving home|Doua en sortant de la maison|گھر سے نکلنے کی دعا|घर से निकलने की दुआ|Ghar se nikalne ki dua
+dua entering home|Doua en entrant à la maison|گھر آنے کی دعا|घर आने की दुआ|Ghar aane ki dua
+dua entering mosque|Doua en entrant à la mosquée|مسجد میں جانے کی دعا|मस्जिद में जाने की दुआ|Masjid mein jaane ki dua
+dua leaving mosque|Doua en sortant de la mosquée|مسجد سے نکلنے کی دعا|मस्जिद से निकलने की दुआ|Masjid se nikalne ki dua
+dua for travel|Doua du voyage|سفر کی دعا|सफ़र की दुआ|Safar ki dua
+dua looking in mirror|Doua devant le miroir|آئینہ دیکھنے کی دعا|आईना देखने की दुआ|Aaina dekhne ki dua
 `;
+// Said in Arabic whatever language is showing, when the device has an Arabic voice: [Arabic, spelling for an English voice when it has none]
+const ARABIC = {
+  allah: ['الله', 'Allah'],
+  'muhammad saw': ['محمد صلى الله عليه وسلم', 'Muhammad, sallallahu alayhi wa sallam'],
+  kalima: ['لا إله إلا الله، محمد رسول الله', 'La ilaha illallah, Muhammadur rasulullah'],
+  // each dua is worded as in the source named beside it
+  'dua before sleeping': ['اللَّهُمَّ بِاسْمِكَ أَمُوتُ وَأَحْيَا', 'Allahumma bismika amootu wa ahya'], // Bukhari 6314
+  'dua waking up': ['الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ', 'Alhamdu lillahil-lathee ahyana baada ma amatana wa ilayhin-nushoor'], // Bukhari 6314
+  'dua entering washroom': ['اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ', 'Allahumma innee aoothu bika minal khubuthi wal khabaa-ith'], // Bukhari 142
+  'dua leaving washroom': ['غُفْرَانَكَ', 'Ghufraanak'], // Abu Dawud 30
+  'dua getting dressed': ['الْحَمْدُ لِلَّهِ الَّذِي كَسَانِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ', 'Alhamdu lillahil-lathee kasaanee haatha wa razaqaneehi min ghayri hawlin minnee wa la quwwah'], // a printed dua book, as in Abu Dawud 4023 without 'ath-thawb'
+  'dua new clothes': ['اللَّهُمَّ لَكَ الْحَمْدُ أَنْتَ كَسَوْتَنِيهِ أَسْأَلُكَ مِنْ خَيْرِهِ وَخَيْرِ مَا صُنِعَ لَهُ وَأَعُوذُ بِكَ مِنْ شَرِّهِ وَشَرِّ مَا صُنِعَ لَهُ', 'Allahumma lakal hamdu anta kasawtaneeh, as-aluka min khayrihi wa khayri ma sunia lah, wa aoothu bika min sharrihi wa sharri ma sunia lah'], // Abu Dawud 4020
+  'dua before eating': ['بِسْمِ اللَّهِ', 'Bismillah'], // Tirmidhi 1858
+  'dua after eating': ['الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مِنَ الْمُسْلِمِينَ', 'Alhamdu lillahil-lathee at-amanaa wa saqaanaa wa ja-alanaa minal muslimeen'], // a printed dua book (Al-Hisn al-Haseen)
+  'dua leaving home': ['بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', 'Bismillah, tawakkaltu alallah, la hawla wa la quwwata illa billah'], // Abu Dawud 5095
+  'dua entering home': ['اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ الْمَوْلَجِ وَخَيْرَ الْمَخْرَجِ بِسْمِ اللَّهِ وَلَجْنَا وَبِسْمِ اللَّهِ خَرَجْنَا وَعَلَى اللَّهِ رَبِّنَا تَوَكَّلْنَا', 'Allahumma innee as-aluka khayral mawlaji wa khayral makhraj, bismillahi walajna, wa bismillahi kharajna, wa alallahi rabbina tawakkalna'], // a printed dua book, as in Abu Dawud 5096
+  'dua entering mosque': ['اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ', 'Allahummaf-tah lee abwaaba rahmatik'], // Muslim 713
+  'dua leaving mosque': ['اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ', 'Allahumma innee as-aluka min fadlik'], // Muslim 713
+  'dua for travel': ['سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ', 'Subhaanal-lathee sakhkhara lana haatha wa ma kunna lahu muqrineen, wa inna ila rabbina lamunqaliboon'], // Muslim 1342, Quran 43:13-14
+  'dua looking in mirror': ['اللَّهُمَّ أَنْتَ حَسَّنْتَ خَلْقِي فَحَسِّنْ خُلُقِي', 'Allahumma anta hassanta khalqee fahassin khuluqee'], // a printed dua book (Al-Hisn al-Haseen)
+};

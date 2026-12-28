@@ -803,8 +803,8 @@ const ARABIC = {
   'muhammad saw': ['محمد صلى الله عليه وسلم', 'Muhammad, sallallahu alayhi wa sallam'],
   kalima: ['لا إله إلا الله، محمد رسول الله', 'La ilaha illallah, Muhammadur rasulullah'],
   // each dua is worded as in the source named beside it
-  'dua before sleeping': ['بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا', 'Bismika Allahumma amootu wa ahya'], // Bukhari 6324
-  'dua waking up': ['الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ', 'Alhamdu lillahil-lathee ahyana baada ma amatana wa ilayhin-nushoor'], // Bukhari 6324
+  'dua before sleeping': ['اللَّهُمَّ بِاسْمِكَ أَمُوتُ وَأَحْيَا', 'Allahumma bismika amootu wa ahya'], // Bukhari 6314
+  'dua waking up': ['الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ', 'Alhamdu lillahil-lathee ahyana baada ma amatana wa ilayhin-nushoor'], // Bukhari 6314
   'dua entering washroom': ['اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ', 'Allahumma innee aoothu bika minal khubuthi wal khabaa-ith'], // Bukhari 142
   'dua leaving washroom': ['غُفْرَانَكَ', 'Ghufraanak'], // Abu Dawud 30
   'dua getting dressed': ['الْحَمْدُ لِلَّهِ الَّذِي كَسَانِي هَذَا الثَّوْبَ وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ', 'Alhamdu lillahil-lathee kasaanee haathath-thawba wa razaqaneehi min ghayri hawlin minnee wa la quwwah'], // Abu Dawud 4023
